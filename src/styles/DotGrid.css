@@ -1,0 +1,25 @@
+.dot-grid {
+  position: fixed;
+  inset: -20px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+
+  background-image: radial-gradient(
+    circle,
+    rgba(70, 70, 70, 0.38) 1px,
+    transparent 1.2px
+  );
+
+  background-size: 18px 18px;
+
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  will-change: transform;
+}
+
+/* Disable movement for reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .dot-grid {
+    transition: none;
+  }
+}
