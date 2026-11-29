@@ -1,0 +1,168 @@
+
+.register-container {
+  position: relative;
+  z-index: 2;
+
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px 24px;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 400px;
+
+  padding: 34px 22px 26px;
+
+  background: rgba(217, 183, 117, 0.78);
+  border-radius: 12px;
+
+  backdrop-filter: blur(3px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.register-title {
+  font-family: Impact, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  text-align: center;
+
+  color: #ffffff;
+  letter-spacing: -0.5px;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.register-form input {
+  width: 100%;
+  height: 55px;
+
+  padding: 0 16px;
+
+  border: none;
+  outline: none;
+  border-radius: 9px;
+
+  background: #dedede;
+  color: #34332f;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.register-form input::placeholder {
+  color: #888888;
+  letter-spacing: 1px;
+  font-size: 11px;
+}
+
+.register-form input:focus {
+  background: #f4f1eb;
+  box-shadow: 0 0 0 2px #8878b9;
+}
+
+.register-password {
+  position: relative;
+}
+
+.register-password input {
+  padding-right: 65px;
+}
+
+.register-password button {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  border: none;
+  background: transparent;
+
+  color: #777777;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.register-message {
+  font-size: 10px;
+  font-weight: bold;
+  text-align: center;
+  color: #704c38;
+  letter-spacing: 0.5px;
+}
+
+.register-button {
+  height: 55px;
+  margin-top: 5px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #8878b9;
+  color: #ffffff;
+
+  font-family: Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.register-button:hover {
+  background: #7766aa;
+  transform: translateY(-2px);
+}
+
+.register-button:active {
+  transform: translateY(0);
+}
+
+.register-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  color: #514a3d;
+}
+
+.register-footer a {
+  color: #68549e;
+  text-decoration: none;
+  font-weight: 900;
+}
+
+.register-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    max-width: 340px;
+    padding: 30px 18px 24px;
+  }
+
+  .register-title {
+    font-size: 28px;
+  }
+}

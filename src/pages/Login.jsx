@@ -1,14 +1,45 @@
 import { useState } from "react";
 import "../styles/Login.css";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleLogin(event) {
+  const navigate = useNavigate();
+
+  async function handleLogin(event) {
     event.preventDefault();
+    setError("");
+    setLoading(true);
 
-    // Authentication will be connected later.
-    console.log("Login form submitted");
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      navigate(`/${profile.username}`);
+    } catch (err) {
+      setError("INVALID EMAIL OR PASSWORD");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -20,8 +51,10 @@ export default function Login() {
         <form className="login-form" onSubmit={handleLogin}>
 
           <input
-            type="text"
-            placeholder="USERNAME / EMAIL"
+            type="email"
+            placeholder="EMAIL ADDRESS"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             autoComplete="username"
             required
           />
@@ -30,6 +63,8 @@ export default function Login() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="PASSWORD"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               required
             />
@@ -43,15 +78,23 @@ export default function Login() {
             </button>
           </div>
 
-          <button type="submit" className="login-button">
-            LOGIN
+          {error && (
+            <p className="login-message">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            className="login-button"
+            disabled={loading}
+          >
+            {loading ? "LOGGING IN..." : "LOGIN"}
           </button>
 
         </form>
 
         <div className="login-footer">
           <span>DON'T HAVE AN ACCOUNT?</span>
-          <a href="#register">REGISTER</a>
+          <Link to="/register">REGISTER</Link>
         </div>
 
       </div>
