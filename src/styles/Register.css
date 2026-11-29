@@ -4,6 +4,7 @@
   z-index: 2;
 
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
 
   display: flex;
@@ -126,7 +127,7 @@
 }
 
 .register-button:hover {
-  background: #7766aa;
+  background: #65c98b;
   transform: translateY(-2px);
 }
 

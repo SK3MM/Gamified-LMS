@@ -1,0 +1,344 @@
+/*
+  Built from one design unit (--u) so the page keeps the proportions of the
+  reference frame (445 x 250). Everything is anchored to the screen edges.
+  The animated text and DotGrid come from App (config/pageLayout.js).
+*/
+.home {
+  --u: min(calc(100vw / 445), calc(100vh / 250));
+  --u: min(calc(100vw / 445), calc(100dvh / 250)); /* visible viewport on phones */
+  --gold: #dcb36e;
+  --violet: #8878b9;
+
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Top-left: avatar + tag ---------- */
+.home-avatar {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * 2);
+  top: calc(var(--u) * 3);
+  width: calc(var(--u) * 46);
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  background: #d9d9d9;
+  overflow: hidden;
+}
+
+.home-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-tag {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--u) * 40);
+  top: calc(var(--u) * 2);
+  min-width: calc(var(--u) * 82);
+  height: calc(var(--u) * 18);
+  box-sizing: border-box;
+  padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 14);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 3) 100%, 0 100%);
+
+  font-family: Impact, sans-serif;
+  font-size: calc(var(--u) * 9);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.home-tag-line {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--u) * 52);
+  top: calc(var(--u) * 21.5);
+  width: calc(var(--u) * 86);
+  height: calc(var(--u) * 1.6);
+  background: #8c6ef5;
+}
+
+/* ---------- Top-right: gold + settings ---------- */
+.home-gold {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--u) * 31);
+  top: calc(var(--u) * 9);
+
+  font-size: max(12px, calc(var(--u) * 6));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #d6a45a;
+}
+
+.home-settings {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--u) * 14);
+  top: calc(var(--u) * 7);
+}
+
+.home-settings-button {
+  width: max(22px, calc(var(--u) * 9));
+  height: max(22px, calc(var(--u) * 9));
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1c1c1c;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.home-settings-button:hover {
+  transform: rotate(60deg);
+}
+
+.home-settings-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 150px;
+  margin-top: 6px;
+  padding: 8px;
+
+  background: #f4f1eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.home-menu-user {
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #514a3d;
+}
+
+.home-menu button {
+  width: 100%;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--violet);
+  color: #fff;
+  font-family: Impact, sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.home-menu button:hover {
+  background: #65c98b;
+}
+
+/* ---------- Left: panel ---------- */
+/* The panel (and its PROGRESS label) is inset from the screen edge. */
+.home-panel {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 8);
+  top: calc(var(--u) * 88);
+  bottom: calc(var(--u) * 18);
+  width: calc(var(--u) * 72);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 5) calc(var(--u) * 7);
+
+  background: rgba(205, 205, 202, 0.85);
+  border-radius: calc(var(--u) * 3) calc(var(--u) * 3) 0 0;
+  overflow-y: auto;
+}
+
+.home-panel-label {
+  display: block;
+  margin-bottom: calc(var(--u) * 5);
+
+  font-size: max(12px, calc(var(--u) * 7));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c9b891;
+}
+
+.home-panel-text {
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 4.5));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6b665b;
+}
+
+.home-stats {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 5);
+}
+
+.home-stats dt {
+  font-size: max(10px, calc(var(--u) * 3.6));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8a8472;
+}
+
+.home-stats dd {
+  margin: 0;
+  font-family: Impact, sans-serif;
+  font-size: max(14px, calc(var(--u) * 6));
+  letter-spacing: 0.03em;
+  color: #4a4439;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Hero art ---------- */
+.home-hero {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * 34);
+  bottom: 0;
+  height: calc(var(--u) * 215);
+  width: auto;
+
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.18));
+  animation: homeHeroIn 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  pointer-events: none;
+}
+
+@keyframes homeHeroIn {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Bottom navigation ---------- */
+.home-nav {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--u) * 369);
+  height: calc(var(--u) * 18);
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
+  background: rgba(120, 120, 118, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.home-nav button {
+  position: relative;
+  border: none;
+  background: transparent;
+
+  font-size: max(11px, calc(var(--u) * 5));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f4f4f0;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.home-nav button + button {
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.home-nav button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.home-nav button.active {
+  font-weight: 800;
+}
+
+.home-nav button.active::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: calc(var(--u) * 2);
+  height: calc(var(--u) * 1);
+  min-height: 2px;
+  background: #8c6ef5;
+}
+
+/* ---------- Bottom-right: violet corner + action ---------- */
+.home-corner {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--u) * 74);
+  height: calc(var(--u) * 65);
+
+  background: var(--violet);
+  border-radius: calc(var(--u) * 8) 0 0 0;
+}
+
+.home-action {
+  position: absolute;
+  left: calc(var(--u) * 7);
+  top: calc(var(--u) * 8);
+  width: calc(var(--u) * 45);
+  aspect-ratio: 1;
+
+  border: none;
+  border-radius: 50%;
+  background: #d9d9d9;
+  cursor: pointer;
+
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.home-action:hover {
+  transform: scale(1.06);
+  background: #e8e8e5;
+}
+
+.home-action:active {
+  transform: scale(0.96);
+}
+
+.home-notice {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--u) * 80);
+  bottom: calc(var(--u) * 24);
+  margin: 0;
+  padding: 8px 14px;
+
+  background: #f4f1eb;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #514a3d;
+}

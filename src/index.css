@@ -15,6 +15,7 @@ body,
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   font-family: Arial, sans-serif;
 }
@@ -23,4 +24,5 @@ body {
   position: relative;
   z-index: 2;
   min-height: 100vh;
+  min-height: 100dvh;
 }

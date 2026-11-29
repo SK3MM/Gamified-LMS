@@ -1,0 +1,110 @@
+/*
+  Diagonal wipe: two layered, slanted shapes sweeping left -> right.
+  Layer 1 (green) leads, layer 2 (violet) follows with a delay — on the way in
+  and again on the way out.
+*/
+.page-transition {
+  --slant: min(40vh, 30vw);
+  --wipe-green: #65c98b;
+  --wipe-violet: #8878b9;
+  --wipe-ms: 0.55s;
+  --wipe-delay: 0.18s;
+  --wipe-ease: cubic-bezier(0.7, 0, 0.2, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  pointer-events: all; /* block clicks while wiping */
+}
+
+.wipe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--slant) * -1);
+  width: calc(100vw + var(--slant) * 2);
+
+  /* slanted on both edges so the leading and trailing sides are sharp */
+  clip-path: polygon(
+    var(--slant) 0,
+    100% 0,
+    calc(100% - var(--slant)) 100%,
+    0 100%
+  );
+  will-change: transform;
+}
+
+.wipe-green {
+  z-index: 2;
+  background: var(--wipe-green);
+  display: grid;
+  place-items: center;
+}
+
+.wipe-violet {
+  z-index: 1;
+  background: var(--wipe-violet);
+}
+
+.wipe-label {
+  font-family: Impact, sans-serif;
+  font-size: max(18px, 5vh);
+  letter-spacing: 0.2em;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* ---- cover: shapes slide in from the left ---- */
+.is-cover .wipe {
+  animation: wipeIn var(--wipe-ms) var(--wipe-ease) both;
+}
+
+.is-cover .wipe-violet {
+  animation-delay: var(--wipe-delay);
+}
+
+/* ---- hold: fully covered ---- */
+.is-hold .wipe {
+  transform: translateX(0);
+}
+
+.is-hold .wipe-label {
+  opacity: 1;
+}
+
+/* ---- reveal: shapes carry on off to the right ---- */
+.is-reveal .wipe {
+  animation: wipeOut var(--wipe-ms) var(--wipe-ease) both;
+}
+
+.is-reveal .wipe-violet {
+  animation-delay: var(--wipe-delay);
+}
+
+@keyframes wipeIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes wipeOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-cover .wipe,
+  .is-reveal .wipe {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}

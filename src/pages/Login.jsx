@@ -27,13 +27,20 @@ export default function Login() {
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("username")
+        .select("username, hero_id")
         .eq("id", data.user.id)
         .single();
 
       if (profileError) throw profileError;
 
-      navigate(`/${profile.username}`);
+      // Resume onboarding where the player left off, otherwise go Home.
+      if (!profile.username) {
+        navigate("/username", { replace: true });
+      } else if (!profile.hero_id) {
+        navigate("/character-selection", { replace: true });
+      } else {
+        navigate("/home", { replace: true });
+      }
     } catch (err) {
       setError("INVALID EMAIL OR PASSWORD");
       console.error(err);

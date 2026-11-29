@@ -1,0 +1,63 @@
+/* Blocks the app on phones in portrait until they are rotated to landscape */
+.rotate-notice {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  .rotate-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 24px;
+    box-sizing: border-box;
+
+    background: #1c1c1c;
+    color: #fff;
+    text-align: center;
+  }
+
+  .rotate-notice p {
+    max-width: 280px;
+    font-family: Impact, sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+  }
+
+  .rotate-icon {
+    width: 84px;
+    height: 84px;
+    color: #8c6ef5;
+    animation: rotatePrompt 2.4s ease-in-out infinite;
+  }
+
+  /* nothing behind the notice should scroll */
+  html,
+  body {
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+@keyframes rotatePrompt {
+  0%,
+  25% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-icon {
+    animation: none;
+  }
+}

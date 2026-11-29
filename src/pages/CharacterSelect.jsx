@@ -1,185 +1,134 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { HEROES } from "../data/heroes";
+import { useHero } from "../context/heroContext";
+import { usePageTransition } from "../context/transitionContext";
 import "../styles/CharacterSelect.css";
+
+import confirmViolet from "../assets/confirm-Hover.svg"; // violet (resting)
+import confirmGreen from "../assets/confirm-Default.svg"; // green (pressed)
+
+// How long the green "pressed" state shows before moving on to Home.
+const CONFIRM_FEEDBACK_MS = 450;
 
 export default function CharacterSelect() {
   const navigate = useNavigate();
+  const { transitionTo } = usePageTransition();
 
-  const [selectedId, setSelectedId] = useState(HEROES[0].id);
-  const [user, setUser] = useState(null);
-  const [username, setUsername] = useState("");
-  const [saving, setSaving] = useState(false);
+  // The picked hero lives in context so the app-level animated background
+  // can swap "CHARACTER SELECTION" for the hero's title.
+  const { activeHero, setActiveHeroId } = useHero();
+
+  const [pressed, setPressed] = useState(false);
   const [message, setMessage] = useState("");
-  const [failedImages, setFailedImages] = useState({});
 
-  const avatarRefs = useRef({});
-  const hero = HEROES.find((h) => h.id === selectedId);
-
-  // Only logged-in players can pick a hero. Preselect their saved hero.
+  // Leaving this page clears the pick, so coming back starts empty again.
   useEffect(() => {
-    let active = true;
+    return () => setActiveHeroId(null);
+  }, [setActiveHeroId]);
 
-    async function load() {
+  function handlePick(heroId) {
+    if (pressed) return;
+    setActiveHeroId(heroId);
+    setMessage("");
+  }
+
+  async function handleConfirm() {
+    if (!activeHero || pressed) return;
+
+    setPressed(true); // violet -> green
+    setMessage("");
+
+    const minimumFeedback = new Promise((resolve) =>
+      setTimeout(resolve, CONFIRM_FEEDBACK_MS)
+    );
+
+    try {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
 
-      if (!session) {
+      if (authError) throw authError;
+
+      if (!user) {
         navigate("/login", { replace: true });
         return;
       }
 
-      const { data: profile } = await supabase
+      const { error: updateError } = await supabase
         .from("profiles")
-        .select("*")
-        .eq("id", session.user.id)
-        .single();
+        .update({
+          hero_id: activeHero.id,
+          onboarding_completed: true,
+        })
+        .eq("id", user.id);
 
-      if (!active) return;
+      if (updateError) throw updateError;
 
-      setUser(session.user);
-
-      if (profile) {
-        setUsername(profile.username);
-        if (HEROES.some((h) => h.id === profile.hero_id)) {
-          setSelectedId(profile.hero_id);
-        }
-      }
+      await minimumFeedback;
+      await transitionTo("/home"); // diagonal wipe
+    } catch (error) {
+      console.error("Character selection error:", error);
+      setMessage(error.message?.toUpperCase() || "COULD NOT SAVE CHARACTER.");
+      setPressed(false); // back to violet so the player can retry
     }
-
-    load();
-
-    return () => {
-      active = false;
-    };
-  }, [navigate]);
-
-  function markFailed(key) {
-    setFailedImages((previous) => ({ ...previous, [key]: true }));
   }
-
-  // Arrow keys move through the heroes, like a radio group.
-  function handleKeyDown(event) {
-    const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (!(event.key in steps)) return;
-
-    event.preventDefault();
-
-    const current = HEROES.findIndex((h) => h.id === selectedId);
-    const next =
-      HEROES[(current + steps[event.key] + HEROES.length) % HEROES.length];
-
-    setSelectedId(next.id);
-    avatarRefs.current[next.id]?.focus();
-  }
-
-  async function handleSelect() {
-    if (!user) return;
-
-    setSaving(true);
-    setMessage("");
-
-    const { error } = await supabase
-      .from("profiles")
-      .update({ hero_id: selectedId })
-      .eq("id", user.id);
-
-    if (error) {
-      console.error(error);
-      setMessage("COULD NOT SAVE YOUR HERO. TRY AGAIN");
-      setSaving(false);
-      return;
-    }
-
-    navigate(`/${username}`);
-  }
-
-  const artFailed = !hero.image || failedImages[`${hero.id}-art`];
 
   return (
-    <section className="character-container">
-      <div className="character-backdrop" aria-hidden="true">
-        {hero.name}
-      </div>
-
-      <h1 className="character-title">
-        CHARACTER
-        <br />
-        SELECTION
+    <section className="character-select">
+      <h1 className="character-heading">
+        <span>CHARACTER</span>
+        <span>SELECTION</span>
       </h1>
 
-      <div
-        className="character-roster"
-        role="radiogroup"
-        aria-label="Choose your hero"
-        onKeyDown={handleKeyDown}
-      >
-        {HEROES.map((h) => {
-          const isSelected = h.id === selectedId;
-          const avatarFailed = !h.avatar || failedImages[`${h.id}-avatar`];
-
-          return (
-            <button
-              key={h.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              aria-label={h.name}
-              tabIndex={isSelected ? 0 : -1}
-              ref={(node) => {
-                avatarRefs.current[h.id] = node;
-              }}
-              className={`character-avatar ${isSelected ? "is-selected" : ""}`}
-              onClick={() => setSelectedId(h.id)}
-            >
-              {avatarFailed ? (
-                <span className="character-avatar-fallback">{h.name[0]}</span>
-              ) : (
-                <img
-                  src={h.avatar}
-                  alt=""
-                  onError={() => markFailed(`${h.id}-avatar`)}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="character-bubble" aria-live="polite">
-        {hero.quote}
-      </p>
-
-      <div className="character-stage">
-        {artFailed ? (
-          <div key={hero.id} className="character-art character-art--placeholder">
-            <span>{hero.name[0]}</span>
-          </div>
-        ) : (
-          <img
+      {/* Roster */}
+      <aside className="character-roster">
+        {HEROES.map((hero) => (
+          <button
             key={hero.id}
+            type="button"
+            className={`character-icon ${
+              activeHero?.id === hero.id ? "selected" : ""
+            }`}
+            onClick={() => handlePick(hero.id)}
+            aria-label={`Select ${hero.name}`}
+            aria-pressed={activeHero?.id === hero.id}
+          >
+            <img src={hero.icon} alt="" />
+          </button>
+        ))}
+      </aside>
+
+      {/* Empty until a hero is picked. key => animation replays on every pick */}
+      {activeHero && (
+        <div className="character-stage" key={activeHero.id}>
+          <div className="character-quote">
+            <p>{activeHero.quote}</p>
+          </div>
+
+          <img
             className="character-art"
-            src={hero.image}
-            alt={hero.name}
-            onError={() => markFailed(`${hero.id}-art`)}
+            src={activeHero.image}
+            alt={activeHero.name}
           />
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="character-action">
-        {message && <p className="character-message">{message}</p>}
+      {message && <p className="character-error">{message}</p>}
 
-        <button
-          type="button"
-          className="character-select-button"
-          onClick={handleSelect}
-          disabled={saving || !user}
-        >
-          {saving ? "SAVING..." : "SELECT"}
-        </button>
-      </div>
+      {/* Confirm: violet -> green while pressed, then Home */}
+      <button
+        className={`character-confirm ${pressed ? "is-pressed" : ""}`}
+        type="button"
+        disabled={!activeHero}
+        onClick={handleConfirm}
+        aria-label="Confirm character selection"
+      >
+        <img className="confirm-violet" src={confirmViolet} alt="" />
+        <img className="confirm-green" src={confirmGreen} alt="" />
+      </button>
     </section>
   );
 }

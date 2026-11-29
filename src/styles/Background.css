@@ -1,22 +1,23 @@
-
 .animated-background {
   position: fixed;
   inset: 0;
-  background: #f2f0e8;
+  background: var(--bg-color, #f2f0e8);
   overflow: hidden;
   z-index: 0;
   pointer-events: none;
+  transition: background-color 0.4s ease;
 }
 
 .typography-container {
   position: absolute;
-  inset: -60% -50%;
+  inset: var(--bg-inset, -60% -50%);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 30px;
+  gap: var(--bg-gap, 30px);
 
-  transform: rotate(-25deg);
+  transform: rotate(var(--bg-tilt, -25deg));
+  animation: typographyFadeIn 0.55s ease both;
 }
 
 .typography-row {
@@ -28,7 +29,7 @@
 .typography-track {
   display: flex;
   width: max-content;
-  animation: moveSideways 250s linear infinite;
+  animation: moveSideways var(--bg-duration, 250s) linear infinite;
 }
 
 .typography-content {
@@ -38,16 +39,17 @@
   padding-right: 0.35em;
 
   font-family: Impact, sans-serif;
-  font-size: clamp(100px, 16vw, 230px);
+  font-size: var(--bg-font-size, clamp(100px, 16vw, 230px));
   font-weight: 900;
   line-height: 1;
-  color: rgba(80, 80, 80, 0.22);
+  color: var(--bg-text-color, rgba(80, 80, 80, 0.22));
 }
 
 .typography-content span {
   flex-shrink: 0;
 }
 
+/* Every second row travels the opposite way */
 .typography-row:nth-child(even) .typography-track {
   animation-direction: reverse;
 }
@@ -59,5 +61,21 @@
 
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes typographyFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typography-track {
+    animation: none;
   }
 }

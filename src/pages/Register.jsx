@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/Register.css";
@@ -8,16 +9,16 @@ export default function Register() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const navigate = useNavigate();
-
   const [formData, setFormData] = useState({
-    username: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
 
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const navigate = useNavigate();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -28,19 +29,16 @@ export default function Register() {
     }));
 
     setError("");
+    setSuccess("");
   }
 
   async function handleRegister(event) {
     event.preventDefault();
+
     setError("");
+    setSuccess("");
 
-    const username = formData.username.trim().toLowerCase();
     const email = formData.email.trim().toLowerCase();
-
-    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-      setError("USERNAME MUST BE 3-20 CHARACTERS (LETTERS, NUMBERS, UNDERSCORES)");
-      return;
-    }
 
     if (formData.password !== formData.confirmPassword) {
       setError("PASSWORDS DO NOT MATCH");
@@ -58,26 +56,27 @@ export default function Register() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password: formData.password,
-        options: {
-          data: {
-            username,
-          },
-        },
       });
 
       if (error) throw error;
 
-      if (data.session) {
-        navigate(`/${username}`);
-      } else {
-        setError("ACCOUNT CREATED!");
-      }
+        if (data.session) {
+          // Prevent automatic login after registration
+          await supabase.auth.signOut({ scope: "local" });
+        }
+
+        navigate("/login", {
+          replace: true,
+          state: {
+            registrationSuccess: true,
+            needsEmailConfirmation: !data.session,
+          },
+        });
+
+      
     } catch (err) {
-      if (err.code === "23505") {
-        setError("USERNAME IS ALREADY TAKEN");
-      } else {
-        setError(err.message.toUpperCase());
-      }
+      console.error(err);
+      setError(err.message.toUpperCase());
     } finally {
       setLoading(false);
     }
@@ -90,17 +89,6 @@ export default function Register() {
         <h1 className="register-title">CREATE ACCOUNT</h1>
 
         <form className="register-form" onSubmit={handleRegister}>
-
-          <input
-            type="text"
-            name="username"
-            placeholder="USERNAME"
-            value={formData.username}
-            onChange={handleChange}
-            autoComplete="username"
-            maxLength={20}
-            required
-          />
 
           <input
             type="email"
@@ -155,6 +143,10 @@ export default function Register() {
             <p className="register-message">{error}</p>
           )}
 
+          {success && (
+            <p className="register-message">{success}</p>
+          )}
+
           <button
             type="submit"
             className="register-button"
@@ -167,7 +159,7 @@ export default function Register() {
 
         <div className="register-footer">
           <span>ALREADY HAVE AN ACCOUNT?</span>
-          <Link to="/">LOGIN</Link>
+          <Link to="/login">LOGIN</Link>
         </div>
 
       </div>

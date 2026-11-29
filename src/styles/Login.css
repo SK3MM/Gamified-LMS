@@ -4,6 +4,7 @@
   z-index: 2;
 
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
 
   display: flex;
@@ -139,7 +140,7 @@
 }
 
 .login-footer a {
-  color: #68549e;
+  color: #65c98b;
   text-decoration: none;
   font-weight: 900;
 }
