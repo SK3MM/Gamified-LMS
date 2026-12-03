@@ -11,6 +11,15 @@ import Register from "./pages/Register";
 import Username from "./pages/Username";
 import CharacterSelect from "./pages/CharacterSelect";
 import Home from "./pages/Home";
+import Library from "./pages/Library";
+import Study from "./pages/Study";
+import Chapter from "./pages/Chapter";
+import Progress from "./pages/Progress";
+import Play from "./pages/Play";
+import PlaySection from "./pages/PlaySection";
+import Shop from "./pages/Shop";
+import Game from "./pages/Game";
+import LessonPick from "./pages/LessonPick";
 
 function App() {
   const location = useLocation();
@@ -35,6 +44,15 @@ function App() {
           <Route path="/username" element={<Username />} />
           <Route path="/character-selection" element={<CharacterSelect />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/study/:topicId" element={<Study />} />
+          <Route path="/study/:topicId/:chapterId" element={<Chapter />} />
+          <Route path="/progress" element={<Progress />} />
+          <Route path="/play" element={<Play />} />
+          <Route path="/play/emperor/pick" element={<LessonPick />} />
+          <Route path="/play/:sectionId" element={<PlaySection />} />
+          <Route path="/play/:sectionId/start" element={<Game />} />
+          <Route path="/shop" element={<Shop />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </main>

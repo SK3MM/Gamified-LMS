@@ -20,7 +20,7 @@
 
   padding: 34px 22px 26px;
 
-  background: rgba(217, 183, 117, 0.78);
+  background: rgba(255, 255, 255, 0.78);
   border-radius: 12px;
 
   backdrop-filter: blur(3px);
@@ -36,7 +36,7 @@
   font-weight: 900;
   text-align: center;
 
-  color: #ffffff;
+  color: #8C6EF5;
   letter-spacing: -0.5px;
 }
 
@@ -74,7 +74,7 @@
 
 .register-form input:focus {
   background: #f4f1eb;
-  box-shadow: 0 0 0 2px #8878b9;
+  box-shadow: 0 0 0 2px #8C6EF5;
 }
 
 .register-password {
@@ -115,7 +115,7 @@
   border: none;
   border-radius: 9px;
 
-  background: #8878b9;
+  background: #8C6EF5;
   color: #ffffff;
 
   font-family: Impact, sans-serif;
@@ -127,7 +127,7 @@
 }
 
 .register-button:hover {
-  background: #65c98b;
+  background: #75F56E;
   transform: translateY(-2px);
 }
 
@@ -148,7 +148,7 @@
 }
 
 .register-footer a {
-  color: #68549e;
+  color: #8C6EF5;
   text-decoration: none;
   font-weight: 900;
 }
@@ -166,4 +166,90 @@
   .register-title {
     font-size: 28px;
   }
+}
+
+/* ---------- education level ---------- */
+.register-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.register-levels legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #777777;
+}
+
+.register-level {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+
+  border-radius: 9px;
+  background: #dedede;
+  color: #34332f;
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-align: center;
+
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+/* the real radio stays for keyboards and screen readers, but is not drawn */
+.register-form .register-levels input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.register-level:hover {
+  background: #75F56E;
+}
+
+.register-level.is-selected {
+  background: #8C6EF5;
+  color: #ffffff;
+}
+
+.register-level.is-selected:hover {
+  background: #75F56E;
+  color: #34332f;
+}
+
+.register-level:focus-within {
+  box-shadow: 0 0 0 2px #8C6EF5;
+}
+
+/* ---------- ACCOUNT SUCCESSFULLY CREATED ---------- */
+.register-success {
+  text-align: center;
+}
+
+.register-success .register-title {
+  line-height: 1.1;
+}
+
+.register-success-text {
+  margin: 0;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #514a3d;
 }

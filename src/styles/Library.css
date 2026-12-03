@@ -1,0 +1,379 @@
+/* Library: carousel of topic cards. Reference frame 445 x 250 (see SubPage.css). */
+.library-slider {
+  --carousel-gap: calc(var(--u) * 19);
+  --carousel-step: calc(var(--u) * 123); /* card 104 + gap 19 */
+  --carousel-left: calc(var(--u) * 25);
+  --carousel-top: calc(var(--u) * 37);
+}
+
+.library-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+}
+
+.library-card {
+  position: relative;
+  width: calc(var(--u) * 104);
+  height: calc(var(--u) * 185);
+  padding: 0;
+
+  border: none;
+  border-radius: calc(var(--u) * 3);
+  background: var(--violet);
+  cursor: pointer;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease,
+    border-color 0.25s ease, color 0.25s ease;
+}
+
+/* violet -> green on hover / press */
+.library-card:hover,
+.library-card:active {
+  background: var(--green);
+}
+
+.library-card:hover {
+  transform: translateY(calc(var(--u) * -3)) scale(1.06);
+  box-shadow: 0 12px 24px rgba(40, 110, 40, 0.35);
+}
+
+.library-card.is-add:hover,
+.library-card.is-add:active {
+  border-color: var(--green);
+  background: rgba(117, 245, 110, 0.15);
+  color: var(--green);
+}
+
+/* the empty "+" card */
+.library-card.is-add {
+  border: max(1.5px, calc(var(--u) * 0.7)) solid var(--violet);
+  background: rgba(140, 110, 245, 0.12);
+
+  font-family: Arial, sans-serif;
+  font-size: calc(var(--u) * 26);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--violet);
+}
+
+.library-card-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 5);
+
+  font-size: max(9px, calc(var(--u) * 3));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #fff;
+}
+
+.library-card-done {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  top: calc(var(--u) * 6);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+
+  border-radius: 999px;
+  background: #fff;
+  font-size: max(8px, calc(var(--u) * 3));
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #8C6EF5;
+}
+
+.library-card-name {
+  max-width: calc(var(--u) * 104);
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Pop-up ---------- */
+.topic-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  box-sizing: border-box;
+  background: rgba(20, 20, 24, 0.45);
+}
+
+.topic-modal {
+  position: relative;
+  width: min(calc(var(--u) * 240), 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: max(calc(var(--u) * 22), 40px) calc(var(--u) * 16) calc(var(--u) * 14);
+
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+
+.topic-modal-close {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  top: calc(var(--u) * 4);
+  padding: 4px;
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  transition: transform 0.2s ease;
+}
+
+.topic-modal-close:hover,
+.topic-modal-close:active {
+  transform: translateX(-3px);
+}
+
+.topic-modal-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  padding-top: calc(var(--u) * 4);
+}
+
+.topic-modal-or {
+  font-size: max(10px, calc(var(--u) * 3.6));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b665b;
+}
+
+.topic-modal button:not(.topic-modal-close),
+.topic-modal-choices button {
+  width: 100%;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+
+  border: none;
+  border-radius: calc(var(--u) * 2);
+  background: var(--violet);
+  cursor: pointer;
+
+  font-family: Impact, sans-serif;
+  font-size: max(13px, calc(var(--u) * 6));
+  letter-spacing: 0.06em;
+  color: #fff;
+
+  transition: background 0.2s ease;
+}
+
+.topic-modal button:not(.topic-modal-close):hover,
+.topic-modal button:not(.topic-modal-close):active {
+  background: #75F56E;
+}
+
+.topic-modal button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.topic-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+}
+
+.topic-modal-form h2 {
+  margin: 0;
+  font-family: Impact, sans-serif;
+  font-size: max(15px, calc(var(--u) * 7));
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #111;
+}
+
+.topic-modal-form input[type="text"],
+.topic-modal-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 3.2) calc(var(--u) * 4);
+
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: calc(var(--u) * 2);
+  background: #f4f3ef;
+  resize: none;
+
+  font-family: Arial, sans-serif;
+  font-size: max(12px, calc(var(--u) * 4));
+  color: #222;
+}
+
+.topic-modal-form input:focus,
+.topic-modal-form textarea:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+.topic-modal .topic-modal-file {
+  background: #f4f3ef;
+  border: 1.5px dashed var(--violet);
+  font-family: Arial, sans-serif;
+  font-size: max(11px, calc(var(--u) * 3.6));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--violet);
+  overflow-wrap: anywhere;
+}
+
+.topic-modal .topic-modal-file:hover {
+  background: #fff;
+}
+
+.topic-modal-message {
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #a52d3b;
+}
+
+.topic-modal-actions {
+  display: flex;
+  gap: calc(var(--u) * 4);
+}
+
+.topic-modal .topic-modal-actions .is-ghost {
+  background: transparent;
+  border: 1.5px solid var(--violet);
+  color: var(--violet);
+}
+
+.topic-modal .topic-modal-actions .is-ghost:hover {
+  background: rgba(140, 110, 245, 0.15);
+}
+
+/* ---------- Trash (upper right) + delete pop-up ---------- */
+.library-trash {
+  position: absolute;
+  z-index: 5;
+  right: calc(var(--u) * 12);
+  top: calc(var(--u) * 7);
+  display: grid;
+  place-items: center;
+  width: max(32px, calc(var(--u) * 12));
+  height: max(32px, calc(var(--u) * 12));
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.library-trash svg {
+  width: 70%;
+  height: 70%;
+}
+
+.library-trash:hover,
+.library-trash:active {
+  color: #75F56E;
+  transform: scale(1.08);
+}
+
+.delete-modal-title {
+  margin: 0 0 calc(var(--u) * 4);
+  font-family: Impact, sans-serif;
+  font-size: max(15px, calc(var(--u) * 7));
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #111;
+}
+
+.delete-modal-empty {
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 3.8));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6b665b;
+}
+
+.delete-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each lesson: [ TITLE OF LESSON ] over [ REMOVE ] */
+.delete-modal-list li {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+}
+
+.delete-modal-name {
+  display: block;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+
+  border: 1.5px solid rgba(0, 0, 0, 0.25);
+  border-radius: calc(var(--u) * 2);
+  background: #f4f3ef;
+  text-align: center;
+
+  min-width: 0;
+  font-size: max(11px, calc(var(--u) * 3.8));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+.topic-modal .delete-modal-remove {
+  width: 100%;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  min-height: 34px;
+}
+
+.delete-modal-confirm {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2);
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #a52d3b;
+}
+
+.topic-modal .delete-modal-confirm button {
+  width: auto;
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  min-height: 32px;
+  font-size: max(11px, calc(var(--u) * 4));
+}
+
+.topic-modal .delete-modal-confirm .is-ghost {
+  background: transparent;
+  border: 1.5px solid var(--violet);
+  color: var(--violet);
+}
+
+/* why the AI refused a lesson */
+.topic-modal-reason {
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 3.2));
+  font-weight: 600;
+  line-height: 1.4;
+  color: #6b665b;
+}

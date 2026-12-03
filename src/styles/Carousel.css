@@ -1,0 +1,68 @@
+/*
+  Slider (Library, Study, Adventure, lesson pick). A normal sideways slider:
+  every card keeps its full size and opacity. The card size / gap / offsets
+  are set by the page through --carousel-* variables.
+*/
+.carousel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  touch-action: pan-x; /* sideways swipes slide the cards */
+  user-select: none;
+  cursor: grab;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* while the mouse drags, snapping would fight the finger */
+.carousel.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--carousel-gap);
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--carousel-top) var(--carousel-left) 0 var(--carousel-left);
+}
+
+.carousel-slide {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  scroll-margin-left: var(--carousel-left);
+}
+
+/* A card pops out and turns green when hovered or pressed (no fading). */
+.carousel-slide button:not(:disabled) {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease,
+    border-color 0.25s ease, color 0.25s ease;
+}
+
+.carousel-slide button.library-card:not(:disabled):hover,
+.carousel-slide button.library-card:not(:disabled):active,
+.carousel-slide button.lesson-card:not(:disabled):hover,
+.carousel-slide button.lesson-card:not(:disabled):active {
+  transform: translateY(calc(var(--u) * -3)) scale(1.06);
+  box-shadow: 0 12px 24px rgba(40, 110, 40, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-slide button {
+    transition-duration: 0.01s;
+  }
+}

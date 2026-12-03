@@ -1,0 +1,180 @@
+/* Progress: overall rating, topic progression and the three modes.
+   Reference frame 445 wide (see SubPage.css); the page scrolls if it is taller. */
+.progress-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 26) calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 12.5);
+
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* ---------- overall rating ---------- */
+.progress-overall {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(var(--u) * 3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4);
+
+  border-radius: calc(var(--u) * 3);
+  background: #d9d9d9;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.progress-overall dt {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 2.4em;
+
+  font-size: max(8px, calc(var(--u) * 3.2));
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: #111;
+}
+
+.progress-overall dd {
+  margin: 0;
+  font-size: max(18px, calc(var(--u) * 15));
+  font-weight: 900;
+  line-height: 1.1;
+  color: #111;
+}
+
+/* ---------- body: topics (left) + modes (right) ---------- */
+.progress-body {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 151);
+  gap: calc(var(--u) * 15);
+  align-items: start;
+  margin-top: calc(var(--u) * 12);
+}
+
+.progress-topics,
+.progress-modes {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+  min-width: 0;
+}
+
+.progress-empty {
+  font-size: max(11px, calc(var(--u) * 4));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6b665b;
+}
+
+/* ---------- topic progression ---------- */
+.progress-topic {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 5) calc(var(--u) * 5);
+
+  border-radius: calc(var(--u) * 3);
+  background: #d9d9d9;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.progress-topic header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: calc(var(--u) * 4);
+}
+
+.progress-topic h2 {
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 4));
+  font-weight: 900;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+.progress-label {
+  font-size: max(8px, calc(var(--u) * 2.6));
+  font-weight: 600;
+  color: #6b665b;
+}
+
+.progress-percent {
+  flex: none;
+  font-size: max(13px, calc(var(--u) * 7));
+  font-weight: 900;
+  color: #111;
+}
+
+.progress-bar {
+  height: calc(var(--u) * 3);
+  min-height: 6px;
+  border-radius: 999px;
+  background: #6f8f7b; /* the unfilled part */
+  overflow: hidden;
+}
+
+.progress-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #75F56E;
+}
+
+/* ---------- modes ---------- */
+.progress-mode {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 6) calc(var(--u) * 6);
+
+  border-radius: calc(var(--u) * 3);
+  background: #d9d9d9;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.progress-mode h2 {
+  margin: 0;
+  font-size: max(9px, calc(var(--u) * 3.6));
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+.progress-mode dl {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+}
+
+.progress-mode dt,
+.progress-mode dd {
+  font-size: max(8px, calc(var(--u) * 3));
+  font-weight: 800;
+  line-height: 1.3;
+  color: #111;
+}
+
+.progress-mode dt {
+  letter-spacing: 0.02em;
+}
+
+.progress-mode dd {
+  margin: 0;
+  color: #4a4439;
+}
+
+.progress-mode dd.is-split {
+  display: flex;
+  flex-direction: column;
+}

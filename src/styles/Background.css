@@ -42,7 +42,7 @@
   font-size: var(--bg-font-size, clamp(100px, 16vw, 230px));
   font-weight: 900;
   line-height: 1;
-  color: var(--bg-text-color, rgba(80, 80, 80, 0.22));
+  color: var(--bg-text-color, rgba(140, 110, 245, 0.5));
 }
 
 .typography-content span {

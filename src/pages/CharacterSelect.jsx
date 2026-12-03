@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { updateProfile } from "../lib/session";
+import { ApiError } from "../lib/api";
 import { HEROES } from "../data/heroes";
 import { useHero } from "../context/heroContext";
 import { usePageTransition } from "../context/transitionContext";
+import { useSound } from "../context/soundContext";
 import "../styles/CharacterSelect.css";
-
+ 
 import confirmViolet from "../assets/confirm-Hover.svg"; // violet (resting)
 import confirmGreen from "../assets/confirm-Default.svg"; // green (pressed)
 
@@ -15,6 +17,7 @@ const CONFIRM_FEEDBACK_MS = 450;
 export default function CharacterSelect() {
   const navigate = useNavigate();
   const { transitionTo } = usePageTransition();
+  const { playVoice, stopVoice } = useSound();
 
   // The picked hero lives in context so the app-level animated background
   // can swap "CHARACTER SELECTION" for the hero's title.
@@ -25,11 +28,22 @@ export default function CharacterSelect() {
 
   // Leaving this page clears the pick, so coming back starts empty again.
   useEffect(() => {
-    return () => setActiveHeroId(null);
-  }, [setActiveHeroId]);
+    return () => {
+      setActiveHeroId(null);
+      stopVoice();
+    };
+  }, [setActiveHeroId, stopVoice]);
 
   function handlePick(heroId) {
     if (pressed) return;
+
+    // The voice line plays once per pick — again only after the player has
+    // gone to another character and come back.
+    if (activeHero?.id !== heroId) {
+      const hero = HEROES.find((item) => item.id === heroId);
+      playVoice(hero?.voice);
+    }
+
     setActiveHeroId(heroId);
     setMessage("");
   }
@@ -45,32 +59,18 @@ export default function CharacterSelect() {
     );
 
     try {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError) throw authError;
-
-      if (!user) {
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({
-          hero_id: activeHero.id,
-          onboarding_completed: true,
-        })
-        .eq("id", user.id);
-
-      if (updateError) throw updateError;
+      await updateProfile({ heroId: activeHero.id });
 
       await minimumFeedback;
       await transitionTo("/home"); // diagonal wipe
     } catch (error) {
       console.error("Character selection error:", error);
+
+      if (error instanceof ApiError && error.status === 401) {
+        navigate("/login", { replace: true });
+        return;
+      }
+
       setMessage(error.message?.toUpperCase() || "COULD NOT SAVE CHARACTER.");
       setPressed(false); // back to violet so the player can retry
     }

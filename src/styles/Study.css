@@ -1,0 +1,198 @@
+/* Study: chapter cards + the chapter page. Reference frame 445 x 250 (see SubPage.css). */
+.study-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  font-size: max(12px, calc(var(--u) * 4.5));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #6b665b;
+}
+
+/* chapter card: same violet card as the Library, number on top */
+.chapter-card-number {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 6);
+
+  font-size: max(9px, calc(var(--u) * 3.6));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: #fff;
+}
+
+/* a chapter that is done keeps its card but is quieter */
+.library-card.chapter-card.is-done {
+  background: #8C6EF5;
+}
+
+.library-card.chapter-card.is-done:hover,
+.library-card.chapter-card.is-done:active {
+  background: var(--green);
+}
+
+/* ---------- Chapter page: a full white panel the AI writes on ---------- */
+.chapter-white {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #ffffff;
+}
+
+.chapter-sheet {
+  box-sizing: border-box;
+  max-width: calc(var(--u) * 330);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(var(--u) * 24) calc(var(--u) * 12) calc(var(--u) * 14);
+}
+
+.chapter-count {
+  margin: 0;
+  font-size: max(9px, calc(var(--u) * 3));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8a8472;
+}
+
+.chapter-title {
+  margin: calc(var(--u) * 1.5) 0 calc(var(--u) * 5);
+  font-family: Impact, sans-serif;
+  font-size: max(16px, calc(var(--u) * 8));
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #8C6EF5;
+}
+
+.chapter-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+}
+
+.chapter-text p,
+.chapter-points li {
+  margin: 0;
+  font-size: max(13px, calc(var(--u) * 4.4));
+  line-height: 1.55;
+  color: #222;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chapter-text h3 {
+  margin: calc(var(--u) * 3) 0 0;
+  font-family: Impact, sans-serif;
+  font-size: max(13px, calc(var(--u) * 5.5));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #111;
+}
+
+.chapter-points {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2.5);
+  margin: 0;
+  padding-left: calc(var(--u) * 6);
+}
+
+.chapter-points li::marker {
+  color: #8C6EF5;
+}
+
+/* the pen: a blinking bar at the end of what is being written */
+.chapter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: #8C6EF5;
+  animation: chapter-blink 0.8s steps(1) infinite;
+}
+
+@keyframes chapter-blink {
+  50% { opacity: 0; }
+}
+
+.chapter-skip {
+  margin: calc(var(--u) * 6) 0 0;
+  font-size: max(9px, calc(var(--u) * 3));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #aaa59a;
+}
+
+.chapter-problem {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(var(--u) * 4);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 5);
+  border-radius: calc(var(--u) * 2);
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #a52d3b;
+}
+
+/* FINISHED, at the bottom of the chapter */
+.chapter-next {
+  display: block;
+  width: min(100%, calc(var(--u) * 80));
+  min-height: 44px;
+  margin: calc(var(--u) * 8) auto 0;
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 6);
+
+  border: none;
+  border-radius: calc(var(--u) * 2);
+  background: var(--violet);
+  cursor: pointer;
+
+  font-family: Impact, sans-serif;
+  font-size: max(14px, calc(var(--u) * 6));
+  letter-spacing: 0.08em;
+  color: #fff;
+
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.chapter-next:hover,
+.chapter-next:active {
+  background: var(--green);
+}
+
+.chapter-next:active {
+  transform: scale(0.97);
+}
+
+.chapter-next:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.chapter-finished {
+  text-align: center;
+}
+
+.chapter-finished-text {
+  margin: 0 0 calc(var(--u) * 6);
+  font-size: max(11px, calc(var(--u) * 3.8));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #514a3d;
+  overflow-wrap: anywhere;
+}

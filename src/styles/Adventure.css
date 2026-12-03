@@ -1,0 +1,155 @@
+/* Adventure + Daily Quest. Reference frame 445 x 250 (see SubPage.css). */
+.adventure-slider {
+  --carousel-gap: calc(var(--u) * 13.5);
+  --carousel-step: calc(var(--u) * 110.5); /* card 97 + gap 13.5 */
+  --carousel-left: calc(var(--u) * 12.5);
+  --carousel-top: calc(var(--u) * 27);
+}
+
+/* ---------- lesson card (violet) ---------- */
+.lesson-card {
+  position: relative;
+  display: block;
+  width: calc(var(--u) * 97);
+  height: calc(var(--u) * 135);
+  padding: 0;
+
+  border: none;
+  border-radius: calc(var(--u) * 3);
+  background: var(--violet);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+
+  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button.lesson-card:hover,
+button.lesson-card:active,
+.lesson-card.is-selected {
+  background: var(--green);
+}
+
+button.lesson-card:hover {
+  transform: translateY(calc(var(--u) * -3)) scale(1.06);
+  box-shadow: 0 12px 24px rgba(40, 110, 40, 0.35);
+}
+
+.lesson-card.is-static {
+  cursor: default;
+}
+
+.lesson-card-name {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 6);
+
+  font-size: max(9px, calc(var(--u) * 3.6));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+/* the little tick box at the bottom-right of an Adventure card */
+.lesson-card-check {
+  position: absolute;
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 5);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  min-width: 14px;
+  min-height: 14px;
+
+  box-sizing: border-box;
+  border: max(1.5px, calc(var(--u) * 0.9)) solid #1c1c24;
+  border-radius: calc(var(--u) * 2);
+  color: #1c1c24;
+}
+
+.lesson-card-check svg {
+  width: 80%;
+  height: 80%;
+}
+
+/* ---------- start caption ---------- */
+.start-caption {
+  position: absolute;
+  z-index: 5;
+  right: calc(var(--u) * 11.5);
+  bottom: calc(var(--u) * 7 + max(24px, calc(var(--u) * 24.2)) + 4px);
+  width: max(120px, calc(var(--u) * 121));
+
+  font-size: max(7px, calc(var(--u) * 2.6));
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Daily Quest ---------- */
+.daily-heading {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 12.5);
+  top: calc(var(--u) * 27);
+
+  font-family: Arial, sans-serif;
+  font-size: max(13px, calc(var(--u) * 8));
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: #111;
+}
+
+.daily-cards {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 12.5);
+  top: calc(var(--u) * 52);
+
+  display: flex;
+  gap: calc(var(--u) * 13.5);
+}
+
+.mode-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  font-size: max(12px, calc(var(--u) * 4.5));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #6b665b;
+}
+
+/* ---------- a lesson that cannot be played yet (no chapter studied) ---------- */
+.lesson-card.is-locked {
+  background: #9d9aa8;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+button.lesson-card.is-locked:hover,
+button.lesson-card.is-locked:active {
+  background: #9d9aa8;
+  transform: none;
+  box-shadow: none;
+}
+
+.lesson-card-lock {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 20);
+  bottom: calc(var(--u) * 5);
+
+  font-size: max(7px, calc(var(--u) * 2.8));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: #fff;
+}

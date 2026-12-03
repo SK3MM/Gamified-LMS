@@ -29,7 +29,7 @@
   font-weight: 900;
   line-height: 0.88;
   letter-spacing: 0.02em;
-  color: #000;
+  color: #8C6EF5;
   pointer-events: none;
 }
 
@@ -51,7 +51,7 @@
   box-sizing: border-box;
   padding: calc(var(--u) * 7);
 
-  background: #d9d9d9;
+  background: #d9d9d900;
   border-radius: calc(var(--u) * 3);
 
   display: grid;
@@ -87,7 +87,7 @@
 }
 
 .character-icon.selected {
-  border-color: #d7b16b;
+  border-color: #8C6EF5;
 }
 
 /* Quote + character: hidden until a pick, then slide in from the left.
@@ -126,7 +126,7 @@
   box-sizing: border-box;
   padding: calc(var(--u) * 5) calc(var(--u) * 6);
 
-  background: #dcb36e;
+  background: #8C6EF5;
   border-radius: calc(var(--u) * 3);
 
   animation: characterSlideIn 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s both;
@@ -136,7 +136,7 @@
   margin: 0;
   font-size: max(11px, calc(var(--u) * 5));
   line-height: 1.35;
-  color: #4a4132;
+  color: #ffffff;
 }
 
 @keyframes characterSlideIn {

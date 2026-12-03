@@ -20,7 +20,7 @@
 
   padding: 38px 22px 28px;
 
-  background: rgba(217, 183, 117, 0.78);
+  background: rgba(255, 255, 255.78);
   border-radius: 12px;
 
   backdrop-filter: blur(3px);
@@ -35,7 +35,7 @@
   font-size: 36px;
   font-weight: 900;
   text-align: center;
-  color: #ffffff;
+  color: #8C6EF5;
 
   letter-spacing: -1px;
 }
@@ -74,7 +74,7 @@
 
 .login-form input:focus {
   background: #f4f1eb;
-  box-shadow: 0 0 0 2px #8878b9;
+  box-shadow: 0 0 0 2px #8C6EF5;
 }
 
 .password-wrapper {
@@ -107,7 +107,7 @@
   border: none;
   border-radius: 9px;
 
-  background: #8878b9;
+  background: #8C6EF5;
   color: white;
 
   font-family: Impact, sans-serif;
@@ -119,7 +119,7 @@
 }
 
 .login-button:hover {
-  background: #7766aa;
+  background: #75F56E;
   transform: translateY(-2px);
 }
 
@@ -140,7 +140,7 @@
 }
 
 .login-footer a {
-  color: #65c98b;
+  color: #8C6EF5;
   text-decoration: none;
   font-weight: 900;
 }

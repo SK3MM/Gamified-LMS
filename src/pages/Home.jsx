@@ -1,24 +1,36 @@
+import settingsIcon from "../assets/Settings-W.svg";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
 import { getHeroById } from "../data/heroes";
 import { useHero } from "../context/heroContext";
+import { usePageTransition } from "../context/transitionContext";
+import { useSound } from "../context/soundContext";
+import { useTopics } from "../lib/topics";
+import { getProfile, logout } from "../lib/session";
+import { flushPendingBattles } from "../lib/battles";
+import VolumeSlider from "../components/VolumeSlider";
 import "../styles/Home.css";
 
-const TABS = ["UPGRADES", "LIBRARY", "STUDY", "PROGRESS"];
+// Bottom navigation: each tab opens its own screen.
+const TABS = [
+  { label: "SHOP", path: "/shop" },
+  { label: "LIBRARY", path: "/library" },
+  { label: "PROGRESS", path: "/progress" },
+];
 
 export default function Home() {
   const navigate = useNavigate();
   const { setActiveHeroId, setUsername } = useHero();
+  const { transitionTo } = usePageTransition();
+  const { volumes, setVolume } = useSound();
+  const { topics } = useTopics();
 
   const [profile, setProfile] = useState(null);
+  const [gold, setGold] = useState(0);
   const [loadError, setLoadError] = useState("");
-  const [activeTab, setActiveTab] = useState("PROGRESS");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [notice, setNotice] = useState("");
 
   const menuRef = useRef(null);
-  const noticeTimer = useRef(null);
 
   // Load the signed-in player's profile, and send them back through
   // onboarding if a step is missing.
@@ -27,25 +39,16 @@ export default function Home() {
 
     async function loadProfile() {
       try {
-        const {
-          data: { user },
-          error: authError,
-        } = await supabase.auth.getUser();
+        // results of battles that could not be sent yet (gold is paid by the server)
+        await flushPendingBattles();
 
-        if (authError) throw authError;
+        const data = await getProfile();
 
-        if (!user) {
+        if (!data) {
           navigate("/login", { replace: true });
           return;
         }
 
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .single();
-
-        if (error) throw error;
         if (cancelled) return;
 
         if (!data.username) {
@@ -53,13 +56,14 @@ export default function Home() {
           return;
         }
 
-        if (!data.hero_id) {
+        if (!data.heroId) {
           navigate("/character-selection", { replace: true });
           return;
         }
 
         setProfile(data);
-        setActiveHeroId(data.hero_id);
+        setGold(data.gold ?? 0);
+        setActiveHeroId(data.heroId);
         setUsername(data.username); // drives the background text
       } catch (error) {
         console.error("Home load error:", error);
@@ -97,20 +101,11 @@ export default function Home() {
     };
   }, [menuOpen]);
 
-  useEffect(() => () => clearTimeout(noticeTimer.current), []);
-
-  const hero = getHeroById(profile?.hero_id);
-  const gold = profile?.gold ?? 0;
-
-  function showNotice(text) {
-    setNotice(text);
-    clearTimeout(noticeTimer.current);
-    noticeTimer.current = setTimeout(() => setNotice(""), 2200);
-  }
+  const hero = getHeroById(profile?.heroId);
 
   async function handleLogout() {
     setMenuOpen(false);
-    await supabase.auth.signOut();
+    await logout().catch(() => {});
     setActiveHeroId(null);
     setUsername("");
     navigate("/login", { replace: true });
@@ -137,23 +132,50 @@ export default function Home() {
           className="home-settings-button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label="Settings"
-          aria-haspopup="menu"
+          aria-haspopup="true"
           aria-expanded={menuOpen}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94c0-.32-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.03.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"
-            />
-          </svg>
+          <img src={settingsIcon} alt="" draggable="false" />
         </button>
 
         {menuOpen && (
-          <div className="home-menu" role="menu">
+          <div className="home-menu" role="group" aria-label="Settings">
             {profile?.username && (
               <p className="home-menu-user">@{profile.username}</p>
             )}
-            <button type="button" role="menuitem" onClick={handleLogout}>
+
+            {/* Volume controls */}
+            <div className="home-menu-volume">
+              <span className="home-menu-heading">MASTER VOLUME</span>
+              <VolumeSlider
+                value={volumes.master}
+                onChange={(value) => setVolume("master", value)}
+              />
+
+              <span className="home-menu-heading">BGM</span>
+              <VolumeSlider
+                label="HOME"
+                value={volumes.home}
+                onChange={(value) => setVolume("home", value)}
+              />
+              <VolumeSlider
+                label="STUDY"
+                value={volumes.study}
+                onChange={(value) => setVolume("study", value)}
+              />
+              <VolumeSlider
+                label="IN-GAME"
+                value={volumes.ingame}
+                onChange={(value) => setVolume("ingame", value)}
+              />
+              <VolumeSlider
+                label="CHARACTER"
+                value={volumes.character}
+                onChange={(value) => setVolume("character", value)}
+              />
+            </div>
+
+            <button type="button" onClick={handleLogout}>
               LOG OUT
             </button>
           </div>
@@ -162,29 +184,36 @@ export default function Home() {
 
       {/* Left: panel for the active tab */}
       <aside className="home-panel" aria-live="polite">
-        <span className="home-panel-label">{activeTab}</span>
+        <span className="home-panel-label">PROGRESS</span>
 
         {loadError && <p className="home-panel-text">{loadError}</p>}
 
-        {!loadError && activeTab === "PROGRESS" && profile && (
-          <dl className="home-stats">
-            <div>
-              <dt>PLAYER</dt>
-              <dd>@{profile.username}</dd>
-            </div>
-            <div>
-              <dt>HERO</dt>
-              <dd>{hero ? hero.title : "—"}</dd>
-            </div>
-            <div>
-              <dt>GOLDS</dt>
-              <dd>{gold}</dd>
-            </div>
-          </dl>
-        )}
+        {!loadError && profile && (
+          <>
+            <dl className="home-stats">
+              <div>
+                <dt>HERO</dt>
+                <dd>{hero ? hero.title : "—"}</dd>
+              </div>
+            </dl>
 
-        {!loadError && activeTab !== "PROGRESS" && (
-          <p className="home-panel-text">COMING SOON</p>
+            {/* small progress of the library subjects */}
+            {topics.length > 0 && (
+              <ul className="home-subjects" aria-label="Library progress">
+                {topics.map((topic) => (
+                  <li key={topic.id}>
+                    <span className="home-subject-row">
+                      <span className="home-subject-name">{topic.name.toUpperCase()}</span>
+                      <span className="home-subject-percent">{topic.progress}%</span>
+                    </span>
+                    <span className="home-subject-bar">
+                      <i style={{ width: `${topic.progress}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </aside>
 
@@ -202,13 +231,11 @@ export default function Home() {
       <nav className="home-nav" aria-label="Main">
         {TABS.map((tab) => (
           <button
-            key={tab}
+            key={tab.label}
             type="button"
-            className={activeTab === tab ? "active" : ""}
-            aria-current={activeTab === tab ? "page" : undefined}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => transitionTo(tab.path)}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </nav>
@@ -218,16 +245,12 @@ export default function Home() {
         <button
           type="button"
           className="home-action"
-          aria-label="Start battle"
-          onClick={() => showNotice("BATTLES ARE COMING SOON")}
-        />
+          aria-label="Play"
+          onClick={() => transitionTo("/play")}
+        >
+          PLAY
+        </button>
       </div>
-
-      {notice && (
-        <p className="home-notice" role="status">
-          {notice}
-        </p>
-      )}
     </section>
   );
 }

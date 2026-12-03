@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "../styles/Login.css";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { login } from "../lib/session";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -18,31 +18,20 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
-      });
-
-      if (error) throw error;
-
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("username, hero_id")
-        .eq("id", data.user.id)
-        .single();
-
-      if (profileError) throw profileError;
+      const profile = await login(email.trim().toLowerCase(), password);
 
       // Resume onboarding where the player left off, otherwise go Home.
       if (!profile.username) {
         navigate("/username", { replace: true });
-      } else if (!profile.hero_id) {
+      } else if (!profile.heroId) {
         navigate("/character-selection", { replace: true });
       } else {
         navigate("/home", { replace: true });
       }
     } catch (err) {
-      setError("INVALID EMAIL OR PASSWORD");
+      // wrong password -> INVALID EMAIL OR PASSWORD; also "too many attempts",
+      // or "cannot reach the server"
+      setError(err.message?.toUpperCase() || "INVALID EMAIL OR PASSWORD");
       console.error(err);
     } finally {
       setLoading(false);

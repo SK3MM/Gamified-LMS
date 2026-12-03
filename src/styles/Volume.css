@@ -1,0 +1,73 @@
+/* Volume rows shared by the Home settings menu and the in-game settings. */
+.volume-slider {
+  display: grid;
+  grid-template-columns: 5.6em 1fr 2.2em;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #514a3d;
+}
+
+.volume-slider.is-unlabeled {
+  grid-template-columns: 1fr 2.2em;
+}
+
+.volume-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-slider input {
+  width: 100%;
+  height: 28px; /* comfortable to touch */
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.volume-slider input::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.volume-slider input::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.volume-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border: none;
+  border-radius: 50%;
+  background: #8C6EF5;
+  transition: background 0.2s ease;
+}
+
+.volume-slider input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #8C6EF5;
+  transition: background 0.2s ease;
+}
+
+/* violet -> green on hover / press */
+.volume-slider input:hover::-webkit-slider-thumb,
+.volume-slider input:active::-webkit-slider-thumb {
+  background: #75F56E;
+}
+
+.volume-slider input:hover::-moz-range-thumb,
+.volume-slider input:active::-moz-range-thumb {
+  background: #75F56E;
+}

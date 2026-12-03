@@ -1,7 +1,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { updateProfile } from "../lib/session";
+import { ApiError } from "../lib/api";
 import { usePageTransition } from "../context/transitionContext";
 import "../styles/Username.css";
 
@@ -29,40 +30,20 @@ export default function Username() {
     setMessage("");
 
     try {
-      // Get the currently authenticated user.
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError) throw authError;
-
-      if (!user) {
-        navigate("/character-selection", { replace: true });
-        return;
-      }
-
-      // Save the username to the user's profile.
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ username: cleanUsername })
-        .eq("id", user.id);
-
-      if (updateError) {
-        if (updateError.code === "23505") {
-          setMessage("THAT USERNAME IS ALREADY TAKEN.");
-          setMessageType("error");
-          return;
-        }
-
-        throw updateError;
-      }
+      // Save the username to the player's profile.
+      await updateProfile({ username: cleanUsername });
 
       // Continue to character selection (diagonal wipe).
       await transitionTo("/character-selection");
 
     } catch (error) {
       console.error("Username setup error:", error);
+
+      // not signed in (any more): back to Login
+      if (error instanceof ApiError && error.status === 401) {
+        navigate("/login", { replace: true });
+        return;
+      }
 
       setMessage(
         error.message || "SOMETHING WENT WRONG. PLEASE TRY AGAIN."

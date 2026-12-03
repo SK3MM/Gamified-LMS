@@ -5,8 +5,8 @@
 */
 .page-transition {
   --slant: min(40vh, 30vw);
-  --wipe-green: #65c98b;
-  --wipe-violet: #8878b9;
+  --wipe-green: #81E87C;
+  --wipe-violet: #8C6EF5;
   --wipe-ms: 0.55s;
   --wipe-delay: 0.18s;
   --wipe-ease: cubic-bezier(0.7, 0, 0.2, 1);
@@ -37,14 +37,14 @@
 
 .wipe-green {
   z-index: 2;
-  background: var(--wipe-green);
+  background: var(--wipe-violet);
   display: grid;
   place-items: center;
 }
 
 .wipe-violet {
   z-index: 1;
-  background: var(--wipe-violet);
+  background: var(--wipe-green);
 }
 
 .wipe-label {

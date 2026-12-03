@@ -1,24 +1,35 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/Register.css";
-import { supabase } from "../lib/supabase";
+import { register } from "../lib/session";
+import { EDUCATION_LEVELS } from "../../shared/gameRules.js";
+
+// How long "ACCOUNT SUCCESSFULLY CREATED" shows before moving on to Login.
+const SUCCESS_MS = 3000;
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [created, setCreated] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     confirmPassword: "",
+    educationLevel: "", // decides how the AI writes the lessons
   });
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const navigate = useNavigate();
+
+  // after the account is created, show the message, then go to Login
+  useEffect(() => {
+    if (!created) return undefined;
+    const timer = setTimeout(() => navigate("/login", { replace: true }), SUCCESS_MS);
+    return () => clearTimeout(timer);
+  }, [created, navigate]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -29,14 +40,12 @@ export default function Register() {
     }));
 
     setError("");
-    setSuccess("");
   }
 
   async function handleRegister(event) {
     event.preventDefault();
 
     setError("");
-    setSuccess("");
 
     const email = formData.email.trim().toLowerCase();
 
@@ -50,36 +59,48 @@ export default function Register() {
       return;
     }
 
+    if (!formData.educationLevel) {
+      setError("CHOOSE YOUR EDUCATION LEVEL");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signUp({
+      // The account is created but the player is not signed in: they log in next.
+      await register({
         email,
         password: formData.password,
+        educationLevel: formData.educationLevel,
       });
 
-      if (error) throw error;
-
-        if (data.session) {
-          // Prevent automatic login after registration
-          await supabase.auth.signOut({ scope: "local" });
-        }
-
-        navigate("/login", {
-          replace: true,
-          state: {
-            registrationSuccess: true,
-            needsEmailConfirmation: !data.session,
-          },
-        });
-
-      
+      setCreated(true);
     } catch (err) {
       console.error(err);
       setError(err.message.toUpperCase());
     } finally {
       setLoading(false);
     }
+  }
+
+  if (created) {
+    return (
+      <section className="register-container">
+        <div className="register-card register-success" role="status">
+          <h1 className="register-title">ACCOUNT SUCCESSFULLY CREATED</h1>
+
+          <p className="register-success-text">YOU CAN NOW LOG IN.</p>
+
+          <button
+            type="button"
+            className="register-button"
+            onClick={() => navigate("/login", { replace: true })}
+          >
+            LOGIN
+          </button>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -139,12 +160,30 @@ export default function Register() {
             </button>
           </div>
 
+          {/* Education level: the AI writes the lessons and questions for it */}
+          <fieldset className="register-levels">
+            <legend>EDUCATION LEVEL</legend>
+
+            {EDUCATION_LEVELS.map((level) => (
+              <label
+                key={level.id}
+                className={`register-level ${formData.educationLevel === level.id ? "is-selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="educationLevel"
+                  value={level.id}
+                  checked={formData.educationLevel === level.id}
+                  onChange={handleChange}
+                  required
+                />
+                <span>{level.label}</span>
+              </label>
+            ))}
+          </fieldset>
+
           {error && (
             <p className="register-message">{error}</p>
-          )}
-
-          {success && (
-            <p className="register-message">{success}</p>
           )}
 
           <button

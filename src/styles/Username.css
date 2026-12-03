@@ -21,7 +21,7 @@
 
   padding: 34px 22px 26px;
 
-  background: rgba(217, 183, 117, 0.9); 
+  background: rgba(255, 255, 255, 0.9); 
   border-radius: 12px;
   backdrop-filter: blur(3px);
 
@@ -36,7 +36,7 @@
   font-size: clamp(28px, 5vw, 36px);
   font-weight: 900;
   text-align: center;
-  color: #ffffff;
+  color: #8C6EF5;
   letter-spacing: -0.5px;
 }
 
@@ -73,7 +73,7 @@
 
 .username-card input:focus {
   background: #f4f1eb;
-  box-shadow: 0 0 0 2px #8878b9;
+  box-shadow: 0 0 0 2px #8C6EF5;
 }
 
 .username-card button {
@@ -83,7 +83,7 @@
   border: none;
   border-radius: 9px;
 
-  background: #8878b9;
+  background: #8C6EF5;
   color: #ffffff;
 
   font-family: Impact, sans-serif;
@@ -95,7 +95,7 @@
 }
 
 .username-card button:hover {
-  background: #65c98b;
+  background: #75F56E;
   transform: translateY(-2px);
 }
 

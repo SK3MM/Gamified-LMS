@@ -1,0 +1,106 @@
+/* Emperor: pick 3 / 5 lessons. Cards reuse Adventure.css. */
+.lesson-card.is-full {
+  cursor: not-allowed;
+}
+
+.pick-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  box-sizing: border-box;
+  background: rgba(20, 20, 24, 0.5);
+}
+
+.pick-confirm {
+  box-sizing: border-box;
+  width: min(calc(var(--u) * 220), 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: calc(var(--u) * 10) calc(var(--u) * 14);
+
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.pick-confirm h2 {
+  margin: 0 0 calc(var(--u) * 3);
+  font-family: Impact, sans-serif;
+  font-size: max(16px, calc(var(--u) * 7.5));
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: #111;
+}
+
+.pick-confirm p {
+  margin: 0 0 calc(var(--u) * 4);
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #6b665b;
+}
+
+.pick-confirm ol {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  margin: 0 0 calc(var(--u) * 6);
+  padding: 0;
+  list-style: none;
+  counter-reset: subject;
+}
+
+.pick-confirm li {
+  counter-increment: subject;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 4);
+  border-radius: calc(var(--u) * 2);
+  background: rgba(140, 110, 245, 0.16);
+
+  font-size: max(11px, calc(var(--u) * 3.8));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+.pick-confirm li::before {
+  content: counter(subject) ". ";
+  color: #8C6EF5;
+}
+
+.pick-confirm-actions {
+  display: flex;
+  gap: calc(var(--u) * 4);
+}
+
+.pick-confirm-actions button {
+  flex: 1;
+  min-height: 40px;
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 6);
+
+  border: none;
+  border-radius: calc(var(--u) * 2);
+  background: #8C6EF5;
+  cursor: pointer;
+
+  font-family: Impact, sans-serif;
+  font-size: max(13px, calc(var(--u) * 6));
+  letter-spacing: 0.06em;
+  color: #fff;
+  transition: background 0.2s ease;
+}
+
+.pick-confirm-actions button:hover,
+.pick-confirm-actions button:active {
+  background: #75F56E;
+}
+
+.pick-confirm-actions .is-ghost {
+  background: transparent;
+  border: 1.5px solid #8C6EF5;
+  color: #8C6EF5;
+}

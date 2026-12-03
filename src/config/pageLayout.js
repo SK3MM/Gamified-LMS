@@ -46,6 +46,55 @@ export const BACKGROUNDS = {
     textColor: ({ hero }) => (hero?.color ? tint(hero.color) : undefined),
   },
 
+  // Study / modes — the plain flat light background from the design (no
+  // text, no gradient), with the DotGrid on top.
+  plain: {
+    text: "",
+    rows: 0,
+    tilt: 0,
+    backgroundColor: "#deddd8",
+  },
+
+  Library: {
+    text: "LIBRARY",
+    rows: 2,
+    tilt: 0,
+    fontSize: "44vh",
+    gap: "0px",
+    duration: 1000,
+    backgroundColor: "#f1eee6",
+  },
+
+  Shop:{
+    text: "SHOP",
+    rows: 2,
+    tilt: 0,
+    fontSize: "44vh",
+    gap: "0px",
+    duration: 1000,
+    backgroundColor: "#f1eee6",
+  },
+
+  Progress:{
+    text: "PROGRESS",
+    rows: 2,
+    tilt: 0,
+    fontSize: "44vh",
+    gap: "0px",
+    duration: 1000,
+    backgroundColor: "#f1eee6",
+  },
+
+  Play:{
+    text: "PLAY",
+    rows: 2,
+    tilt: 0,
+    fontSize: "44vh",
+    gap: "0px",
+    duration: 1000,
+    backgroundColor: "#f1eee6",
+  },
+  
   // Home — tilted text again, but showing the player's username.
   home: {
     text: ({ username }) => (username ? username.toUpperCase() : "UNFORM"),
@@ -63,11 +112,25 @@ export const PAGE_LAYOUTS = {
   "/username": { dotGrid: true, background: "text" },
   "/character-selection": { dotGrid: true, background: "characterSelection" },
   "/home": { dotGrid: true, background: "home" },
+  "/library": { dotGrid: true, background: "Library" },
+  "/study": { dotGrid: true, background: "plain" },
+  "/progress": { dotGrid: true, background: "Progress" },
+  "/play": { dotGrid: true, background: "Play" },
+  "/play/adventure": { dotGrid: true, background: "plain" },
+  "/play/daily-quest": { dotGrid: true, background: "plain" },
+  "/play/emperor": { dotGrid: true, background: "plain" },
+  "/shop": { dotGrid: true, background: "Shop" },
 };
 
 const NO_LAYOUT = { dotGrid: false, background: false };
 
 export function getPageLayout(pathname) {
+  // a battle (/play/<mode>/start) draws its own scene: no DotGrid, no background.
+  if (/^\/play\/[^/]+\/start$/.test(pathname)) return NO_LAYOUT;
+  // /study/<topic id> shares the Study layout.
+  if (pathname.startsWith("/study/")) return PAGE_LAYOUTS["/study"];
+  // other /play/... screens (e.g. the Emperor lesson pick) look like the modes.
+  if (pathname.startsWith("/play/")) return PAGE_LAYOUTS["/play"];
   return PAGE_LAYOUTS[pathname] ?? NO_LAYOUT;
 }
 

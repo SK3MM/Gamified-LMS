@@ -1,0 +1,48 @@
+/* START button — art is 550 x 110. Reference width: 121 of 445 units. */
+.start-button {
+  position: absolute;
+  z-index: 5;
+  right: calc(var(--u) * 11.5);
+  bottom: calc(var(--u) * 7);
+
+  width: max(120px, calc(var(--u) * 121));
+  aspect-ratio: 5 / 1;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.start-button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.25s ease;
+}
+
+.start-green {
+  opacity: 0;
+}
+
+.start-button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.start-button:not(:disabled):hover .start-violet,
+.start-button:not(:disabled):active .start-violet {
+  opacity: 0;
+}
+
+.start-button:not(:disabled):hover .start-green,
+.start-button:not(:disabled):active .start-green {
+  opacity: 1;
+}
+
+.start-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

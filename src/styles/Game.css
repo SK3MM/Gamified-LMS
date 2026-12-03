@@ -1,0 +1,715 @@
+/*
+  Battle screen (Adventure / Daily Quest / Critical / Nightmare).
+  Built from the same design unit (--u) as the other screens: the reference
+  frame is 445 x 250, everything is anchored to the screen edges.
+*/
+.game {
+  --u: min(calc(100vw / 445), calc(100vh / 250));
+  --u: min(calc(100vw / 445), calc(100dvh / 250));
+  --violet: #8C6EF5;
+  --green: #75F56E;
+  --gold: #dcb36e;
+  --cream: #f1eee6;
+
+  /* bottom HUD: answers / question panel, with the timer line above it */
+  --panel-h: max(calc(var(--u) * 35), 84px);
+  --panel-bottom: calc(var(--u) * 4);
+  --timer-bottom: calc(var(--panel-bottom) + var(--panel-h) + var(--u) * 2.5);
+  --timer-h: max(2px, calc(var(--u) * 1.1));
+  --stack: calc(var(--timer-bottom) + var(--timer-h));
+
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0d0d10;
+
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ---------- scene ---------- */
+.game-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.game-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 34% at 20% 40%, rgba(255, 168, 72, 0.3), transparent 70%),
+    radial-gradient(ellipse 30% 28% at 74% 32%, rgba(255, 150, 60, 0.2), transparent 70%),
+    radial-gradient(ellipse 130% 60% at 50% 105%, rgba(0, 0, 0, 0.7), transparent 62%),
+    linear-gradient(180deg, #1a1e21 0%, #2b2724 55%, #141211 100%);
+}
+
+.game-scene.has-art .game-backdrop {
+  background: var(--scene-art) center / cover no-repeat;
+}
+
+.game-stage {
+  position: absolute;
+  inset: 0 0 var(--stack) 0;
+}
+
+.game-hero,
+.game-enemy {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+}
+
+/* the player on the left, the enemy on the right and a bit bigger */
+.game-hero {
+  left: calc(var(--u) * 6);
+  height: 80%;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.game-enemy {
+  right: calc(var(--u) * 10);
+  height: 93%;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* a right answer lunges the hero and hits the enemy; a wrong one hits the hero */
+.fx-hit-enemy .game-hero {
+  transform: translateX(calc(var(--u) * 3));
+}
+
+.fx-hit-enemy .game-enemy {
+  animation: gameHit 0.45s ease;
+}
+
+.fx-hit-hero .game-hero {
+  animation: gameHit 0.45s ease;
+}
+
+.fx-hit-hero .game-enemy {
+  transform: translateX(calc(var(--u) * -3));
+}
+
+@keyframes gameHit {
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+  }
+  20% {
+    transform: translateX(calc(var(--u) * -2));
+    filter: brightness(1.8) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+  }
+  45% {
+    transform: translateX(calc(var(--u) * 2));
+  }
+  70% {
+    transform: translateX(calc(var(--u) * -1));
+  }
+}
+
+/* red flash on a mistake */
+.game-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(200, 20, 20, 0.55) 100%);
+}
+
+.fx-hit-hero .game-flash {
+  animation: gameFlash 0.5s ease;
+}
+
+@keyframes gameFlash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- top-left: settings ---------- */
+.game-settings {
+  position: absolute;
+  z-index: 8;
+  left: calc(var(--u) * 3.5);
+  top: calc(var(--u) * 5);
+}
+
+.game-gear {
+  display: block;
+  width: max(32px, calc(var(--u) * 15));
+  height: max(32px, calc(var(--u) * 15));
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.game-gear img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.game-gear:hover,
+.game-gear:active {
+  transform: rotate(60deg);
+}
+
+.game-menu-catch {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.game-menu {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 100%;
+  width: min(240px, 70vw);
+  margin-top: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 8px;
+  background: #f4f1eb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.game-menu .volume-slider {
+  grid-template-columns: 3em 1fr 2.2em;
+  padding: 0 4px;
+}
+
+.game-menu button,
+.game-dialog-actions button {
+  min-height: 38px;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--violet);
+  color: #fff;
+  cursor: pointer;
+
+  font-family: Impact, sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  transition: background 0.2s ease;
+}
+
+.game-menu button:hover,
+.game-menu button:active,
+.game-dialog-actions button:hover,
+.game-dialog-actions button:active {
+  background: var(--green);
+}
+
+/* ---------- top-right: enemy name + HP ---------- */
+.game-enemy-tab {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: min(calc(var(--u) * 196), 62vw);
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 8) calc(var(--u) * 4) calc(var(--u) * 14);
+
+  background: var(--cream);
+  clip-path: polygon(calc(var(--u) * 8) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.game-enemy-name {
+  display: block;
+  margin-bottom: calc(var(--u) * 1.5);
+  font-family: Impact, sans-serif;
+  font-size: max(9px, calc(var(--u) * 3.6));
+  letter-spacing: 0.1em;
+  color: #2a2620;
+}
+
+/* ---------- HP bars (gold track, fill inside) ---------- */
+.game-bar {
+  height: max(5px, calc(var(--u) * 3.6));
+  background: var(--gold);
+  border-radius: 999px; /* rounded ends */
+  overflow: hidden;
+}
+
+.game-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s ease;
+}
+
+/* the player's green sits on the left and drains rightwards */
+.game-bar.is-player i {
+  background: #75F56E;
+}
+
+/* the enemy's red sits on the right and drains from the left */
+.game-bar.is-enemy i {
+  margin-left: auto;
+  background: #c10b0b;
+}
+
+/* ---------- bottom-left: player HP ---------- */
+.game-player-tab {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: var(--stack);
+  box-sizing: border-box;
+  width: min(calc(var(--u) * 168), 52vw);
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 14) calc(var(--u) * 3) calc(var(--u) * 4);
+
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 8) 100%, 0 100%);
+}
+
+/* ---------- solid base behind the timer, the question and the answers ---------- */
+.game-base {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--stack) + var(--u) * 2);
+  background: var(--cream);
+}
+
+/* ---------- timer: the red line shrinks right -> left ---------- */
+.game-timer {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: var(--timer-bottom);
+  height: var(--timer-h);
+  background: rgba(190, 190, 190, 0.75);
+}
+
+.game-timer i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #d10c0c;
+  transform-origin: left center;
+}
+
+/* ---------- bottom panel ---------- */
+.game-panel {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 8);
+  bottom: var(--panel-bottom);
+  height: var(--panel-h);
+
+  display: grid;
+  grid-template-columns: 200fr 227fr;
+  gap: calc(var(--u) * 7);
+}
+
+.game-question {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 2);
+
+  border-radius: calc(var(--u) * 2);
+  background: var(--violet);
+  color: #fff;
+}
+
+.game-lesson {
+  flex: none;
+  font-size: max(8px, calc(var(--u) * 2.6));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-question-text {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+
+  font-size: max(12px, calc(var(--u) * 4.2));
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.game-question-text.is-medium {
+  font-size: max(11px, calc(var(--u) * 3.6));
+}
+
+.game-question-text.is-long {
+  font-size: max(10px, calc(var(--u) * 3.1));
+}
+
+.game-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: calc(var(--u) * 2.4);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* true / false: 2 panels */
+.game-answers.is-tf {
+  grid-template-columns: 1fr;
+}
+
+.game-answer {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px calc(var(--u) * 2.5);
+
+  border: none;
+  border-radius: calc(var(--u) * 1.8);
+  background: var(--violet);
+  color: #fff;
+  cursor: pointer;
+
+  font-family: inherit;
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+
+  transition: background 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+}
+
+.game-answer span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* violet -> green when pressed */
+.game-answer:not(:disabled):hover,
+.game-answer:not(:disabled):active {
+  background: var(--green);
+}
+
+.game-answer:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.game-answer:disabled {
+  cursor: default;
+}
+
+.game-answer.is-correct {
+  background: var(--green);
+}
+
+.game-answer.is-wrong {
+  background: #c0392b;
+}
+
+.game-answer.is-dim {
+  opacity: 0.5;
+}
+
+.game-answer.is-empty {
+  opacity: 0.45;
+}
+
+/* ---------- paused (settings or quit open): the game goes blurry ---------- */
+.game > :not(.game-settings):not(.game-overlay):not(.game-end) {
+  transition: filter 0.25s ease;
+}
+
+.game.is-paused > :not(.game-settings):not(.game-overlay):not(.game-end) {
+  filter: blur(6px);
+}
+
+/* ---------- overlays (loading / quit) ---------- */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  box-sizing: border-box;
+  background: rgba(10, 10, 14, 0.55);
+}
+
+.game-overlay.is-light {
+  background: rgba(10, 10, 14, 0.4);
+}
+
+/* QUIT: the game behind is blurred */
+.game-overlay.is-blur {
+  background: rgba(10, 10, 14, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.game-message {
+  margin: 0;
+  font-family: Impact, sans-serif;
+  font-size: max(16px, calc(var(--u) * 8));
+  letter-spacing: 0.1em;
+  color: #fff;
+  animation: gamePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes gamePulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.game-dialog {
+  box-sizing: border-box;
+  width: min(calc(var(--u) * 200), 100%);
+  padding: calc(var(--u) * 10) calc(var(--u) * 12);
+
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.game-dialog-title {
+  margin: 0 0 calc(var(--u) * 2);
+  font-family: Impact, sans-serif;
+  font-size: max(15px, calc(var(--u) * 7));
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: #111;
+}
+
+.game-dialog-text {
+  margin: 0 0 calc(var(--u) * 6);
+  font-size: max(11px, calc(var(--u) * 3.8));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #514a3d;
+}
+
+.game-dialog-actions {
+  display: flex;
+  gap: calc(var(--u) * 5);
+}
+
+.game-dialog-actions button {
+  flex: 1;
+}
+
+/* ---------- end screen (see the blueprint) ----------
+   Two slanted bars of the same height. The left one runs from the left edge
+   to 56% and sits lower; the right one starts at 44%, sits higher and lies
+   on top of it. The result is centred between them, HOME just below. */
+.game-end {
+  --bar-h: 14vh;
+  --bar-h: 14dvh;
+  --slant: calc(var(--bar-h) * 0.39);
+
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+
+.game-end-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(40, 40, 42, 0.58);
+  animation: endFade 0.4s ease both;
+}
+
+.game-end-bar {
+  position: absolute;
+  height: var(--bar-h);
+}
+
+.game-end-bar.is-left {
+  left: 0;
+  top: 38.7%;
+  width: 56%;
+  clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+  animation: endFromLeft 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+.game-end-bar.is-right {
+  right: 0;
+  top: 34.6%;
+  width: 56%;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+  animation: endFromRight 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+.is-lose .game-end-bar.is-left {
+  background: #a31111;
+}
+
+.is-lose .game-end-bar.is-right {
+  background: #cc0000;
+}
+
+.is-survived .game-end-bar.is-left {
+  background: #8C6EF5;
+}
+
+.is-survived .game-end-bar.is-right {
+  background: #cc0000;
+}
+
+.is-win .game-end-bar.is-left {
+  background: #0ea3a8;
+}
+
+.is-win .game-end-bar.is-right {
+  background: #1ccfd6;
+}
+
+/* the result fades in once the bars have met */
+.game-end-title {
+  position: absolute;
+  left: 50%;
+  top: 43.5%;
+  transform: translate(-50%, -50%);
+
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  font-size: max(24px, 11dvh);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #fff;
+  white-space: nowrap;
+  animation: endFade 0.6s ease 0.95s both;
+}
+
+/* HOME (the imported button art, 550 x 110) comes last, under the bars */
+.game-end-home {
+  position: absolute;
+  left: 52%;
+  top: 54%;
+  transform: translateX(-50%);
+  width: max(120px, 20.5vw);
+  aspect-ratio: 5 / 1;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  animation: endRise 0.5s ease 1.6s both;
+}
+
+.game-end-home img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.25s ease;
+}
+
+.game-end-home .home-green {
+  opacity: 0;
+}
+
+.game-end-home:hover .home-violet,
+.game-end-home:active .home-violet {
+  opacity: 0;
+}
+
+.game-end-home:hover .home-green,
+.game-end-home:active .home-green {
+  opacity: 1;
+}
+
+@keyframes endFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes endFromLeft {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes endFromRight {
+  from {
+    transform: translateX(105%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes endRise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--u) * 3));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-end-bar,
+  .game-end-title,
+  .game-end-home,
+  .game-end-dim,
+  .game-message,
+  .fx-hit-enemy .game-enemy,
+  .fx-hit-hero .game-hero,
+  .fx-hit-hero .game-flash {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
