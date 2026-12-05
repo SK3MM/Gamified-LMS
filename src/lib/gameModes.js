@@ -1,4 +1,4 @@
-import enemyImage from "../assets/img/Enemy/Enemy1.png";
+import { enemyArt } from "./assets";
 import { GAME_MODES } from "../../shared/gameRules.js";
 
 // ---------------------------------------------------------------------------
@@ -20,7 +20,7 @@ export {
 // Leaving a match through QUIT counts as a defeat (no reward).
 export const QUIT_COUNTS_AS_LOSS = true;
 
-export const ENEMY = { name: "WRAITH", image: enemyImage };
+export const ENEMY = { name: "WRAITH", image: enemyArt() };
 
 // /play/<section>/start  (+ ?mode=critical|nightmare for the Emperor)
 export function resolveMode(sectionId, modeParam) {

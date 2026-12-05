@@ -18,6 +18,9 @@ export const EDUCATION_LEVELS = [
       "Friendly and playful tone. Keep every chapter very short.",
     chapters: { min: 2, max: 4 },
     chapterChars: "200-500",
+    // the server refuses to publish a chapter that misses these
+    chapterMinChars: 200,
+    chapterMinPoints: 3,
   },
   {
     id: "elementary",
@@ -28,6 +31,8 @@ export const EDUCATION_LEVELS = [
       "Friendly, encouraging tone.",
     chapters: { min: 3, max: 6 },
     chapterChars: "400-1000",
+    chapterMinChars: 400,
+    chapterMinPoints: 3,
   },
   {
     id: "high-school",
@@ -37,6 +42,8 @@ export const EDUCATION_LEVELS = [
       "explain them, give examples, and show cause and effect. Neutral, clear tone.",
     chapters: { min: 3, max: 8 },
     chapterChars: "600-1500",
+    chapterMinChars: 600,
+    chapterMinPoints: 3,
   },
   {
     id: "college",
@@ -46,6 +53,8 @@ export const EDUCATION_LEVELS = [
       "include nuance, applications and how the ideas connect. Concise, professional tone.",
     chapters: { min: 3, max: 8 },
     chapterChars: "800-1800",
+    chapterMinChars: 800,
+    chapterMinPoints: 4,
   },
 ];
 
@@ -64,6 +73,7 @@ export const DIFFICULTIES = ["easy", "normal", "hard", "nightmare"];
 //   passPercent      share of questions that must be right to beat the boss
 //   goldPerQuestion  reward rate. WIN pays rate x questions
 //   survivable       false = NIGHTMARE (only WIN or LOSE)
+//   potions          false = no potions can be used (NIGHTMARE)
 export const GAME_MODES = {
   adventure: {
     id: "adventure",
@@ -78,6 +88,7 @@ export const GAME_MODES = {
     passPercent: 50,
     goldPerQuestion: 5,
     survivable: true,
+    potions: true,
   },
   "daily-quest": {
     id: "daily-quest",
@@ -92,6 +103,7 @@ export const GAME_MODES = {
     passPercent: 40,
     goldPerQuestion: 10,
     survivable: true,
+    potions: true,
   },
   critical: {
     id: "critical",
@@ -106,6 +118,7 @@ export const GAME_MODES = {
     passPercent: 70,
     goldPerQuestion: 17,
     survivable: true,
+    potions: true,
   },
   nightmare: {
     id: "nightmare",
@@ -120,6 +133,7 @@ export const GAME_MODES = {
     passPercent: 85,
     goldPerQuestion: 25,
     survivable: false,
+    potions: false,
   },
 };
 
@@ -145,6 +159,50 @@ export function rewardFor(mode, total, result) {
   }
   return 0;
 }
+
+// ---------- potions ----------
+// Bought in the SHOP with gold (earned by playing quizzes). They can be used in
+// ADVENTURE, DAILY QUEST and CRITICAL, never in NIGHTMARE.
+//   when "before"   — activated on the Play screens, before the game starts
+//   when "in-game"  — carried into the game and used from the battle screen
+export const POTIONS = {
+  "second-chance": {
+    id: "second-chance",
+    name: "SECOND CHANCE",
+    description: "Revives you once when you are defeated in the middle of a quiz.",
+    cost: 200,
+    when: "before",
+  },
+  "double-coin-potion": {
+    id: "double-coin-potion",
+    name: "DOUBLE COIN POTION",
+    description: "The gold you earn in the game is doubled.",
+    cost: 250,
+    when: "before",
+  },
+  "freeze-potion": {
+    id: "freeze-potion",
+    name: "FREEZE POTION",
+    description: "Slows the clock: +5 seconds on the question. Once per question.",
+    cost: 150,
+    when: "in-game",
+  },
+  "wisdom-potion": {
+    id: "wisdom-potion",
+    name: "WISDOM POTION",
+    description: "Reveals the right answer of the question.",
+    cost: 150,
+    when: "in-game",
+  },
+};
+
+export const POTION_IDS = Object.keys(POTIONS);
+export const BEFORE_GAME_POTIONS = POTION_IDS.filter((id) => POTIONS[id].when === "before");
+export const IN_GAME_POTIONS = POTION_IDS.filter((id) => POTIONS[id].when === "in-game");
+
+export const FREEZE_BONUS_SECONDS = 5; // FREEZE POTION
+export const SECOND_CHANCE_HP_RATE = 0.5; // SECOND CHANCE brings back this share of the HP
+export const DOUBLE_COIN_FACTOR = 2;
 
 // ---------- lessons ----------
 // A lesson can only be played once the student has studied at least this

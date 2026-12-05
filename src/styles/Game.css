@@ -6,14 +6,14 @@
 .game {
   --u: min(calc(100vw / 445), calc(100vh / 250));
   --u: min(calc(100vw / 445), calc(100dvh / 250));
-  --violet: #8C6EF5;
-  --green: #75F56E;
-  --gold: #dcb36e;
-  --cream: #f1eee6;
+  --violet: var(--accent);
+  --green: var(--accent-strong);
+  --gold: var(--gold-tone);
+  --cream: var(--surface);
 
   /* bottom HUD: answers / question panel, with the timer line above it */
-  --panel-h: max(calc(var(--u) * 35), 84px);
-  --panel-bottom: calc(var(--u) * 4);
+  --panel-h: max(calc(var(--u) * 45), 112px);
+  --panel-bottom: calc(var(--u) * 6);
   --timer-bottom: calc(var(--panel-bottom) + var(--panel-h) + var(--u) * 2.5);
   --timer-h: max(2px, calc(var(--u) * 1.1));
   --stack: calc(var(--timer-bottom) + var(--timer-h));
@@ -192,7 +192,7 @@
   flex-direction: column;
   gap: 6px;
   border-radius: 8px;
-  background: #f4f1eb;
+  background: var(--surface-card);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -244,7 +244,7 @@
   font-family: Impact, sans-serif;
   font-size: max(9px, calc(var(--u) * 3.6));
   letter-spacing: 0.1em;
-  color: #2a2620;
+  color: var(--ink-strong);
 }
 
 /* ---------- HP bars (gold track, fill inside) ---------- */
@@ -264,7 +264,7 @@
 
 /* the player's green sits on the left and drains rightwards */
 .game-bar.is-player i {
-  background: #75F56E;
+  background: var(--accent-strong);
 }
 
 /* the enemy's red sits on the right and drains from the left */
@@ -321,14 +321,14 @@
 .game-panel {
   position: absolute;
   z-index: 4;
-  left: calc(var(--u) * 3);
-  right: calc(var(--u) * 8);
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 10);
   bottom: var(--panel-bottom);
   height: var(--panel-h);
 
   display: grid;
   grid-template-columns: 200fr 227fr;
-  gap: calc(var(--u) * 7);
+  gap: calc(var(--u) * 10);
 }
 
 .game-question {
@@ -338,7 +338,7 @@
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 2);
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 6) calc(var(--u) * 3.5);
 
   border-radius: calc(var(--u) * 2);
   background: var(--violet);
@@ -367,7 +367,7 @@
 
   font-size: max(12px, calc(var(--u) * 4.2));
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.4;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -384,7 +384,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: 1fr;
-  gap: calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 3.6);
   min-width: 0;
   min-height: 0;
 }
@@ -399,7 +399,7 @@
   place-items: center;
   min-width: 0;
   min-height: 0;
-  padding: 2px calc(var(--u) * 2.5);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 3.5);
 
   border: none;
   border-radius: calc(var(--u) * 1.8);
@@ -508,7 +508,7 @@
   padding: calc(var(--u) * 10) calc(var(--u) * 12);
 
   border-radius: calc(var(--u) * 3);
-  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunk) 100%);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
   text-align: center;
 }
@@ -528,7 +528,7 @@
   font-size: max(11px, calc(var(--u) * 3.8));
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #514a3d;
+  color: var(--ink-soft);
 }
 
 .game-dialog-actions {
@@ -591,7 +591,7 @@
 }
 
 .is-survived .game-end-bar.is-left {
-  background: #8C6EF5;
+  background: var(--accent);
 }
 
 .is-survived .game-end-bar.is-right {
@@ -625,7 +625,7 @@
 /* HOME (the imported button art, 550 x 110) comes last, under the bars */
 .game-end-home {
   position: absolute;
-  left: 52%;
+  left: 50%;
   top: 54%;
   transform: translateX(-50%);
   width: max(120px, 20.5vw);
@@ -712,4 +712,101 @@
     animation-duration: 0.01s;
     animation-delay: 0s;
   }
+}
+
+
+/* ---------- potions in the battle ---------- */
+/* under the settings gear (top-left) */
+.game-potions {
+  position: absolute;
+  z-index: 6;
+  left: calc(var(--u) * 3.5);
+  top: calc(var(--u) * 5 + max(32px, calc(var(--u) * 15)) + var(--u) * 3);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 2);
+}
+
+.game-potion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: max(44px, calc(var(--u) * 21));
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 3);
+
+  border: none;
+  border-radius: calc(var(--u) * 2);
+  background: var(--violet);
+  color: #fff;
+  cursor: pointer;
+
+  font-family: inherit;
+  font-size: max(8px, calc(var(--u) * 2.8));
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+
+  transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.game-potion b {
+  font-size: max(9px, calc(var(--u) * 3.4));
+}
+
+.game-potion:not(:disabled):hover,
+.game-potion:not(:disabled):active {
+  background: var(--green);
+}
+
+.game-potion:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.game-potion:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.game-potion.is-used {
+  background: var(--green);
+}
+
+.game-potion-tag {
+  padding: calc(var(--u) * 1) calc(var(--u) * 2.5);
+  border-radius: 999px;
+  background: var(--green);
+  color: #1e1e1e;
+  font-size: max(7px, calc(var(--u) * 2.4));
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+/* the answer the WISDOM POTION shows */
+.game-answer.is-hint {
+  background: var(--green);
+  box-shadow: 0 0 0 max(2px, calc(var(--u) * 0.8)) #fff inset;
+}
+
+/* "SECOND CHANCE!" */
+.game-banner {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  padding: calc(var(--u) * 3) calc(var(--u) * 10);
+
+  border-radius: calc(var(--u) * 2);
+  background: rgba(30, 30, 30, 0.88);
+  color: var(--green);
+  font-family: Impact, sans-serif;
+  font-size: max(18px, calc(var(--u) * 12));
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  animation: endFade 0.3s ease both;
+  pointer-events: none;
 }

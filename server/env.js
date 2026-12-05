@@ -14,13 +14,11 @@ function readText(file) {
   return bytes.toString("utf8").replace(/^\uFEFF/, "");
 }
 
-export function loadEnv(file = join(here, ".env")) {
-  if (!existsSync(file)) {
-    console.error(`No env file at ${file}`);
-    console.error("Create it there (the name is exactly \".env\", no .txt) — see server/.env.example.");
-    return;
-  }
+// server/.env is the normal place; a .env in the project folder also works.
+// A variable that is already set (by the first file, or by the host) wins.
+const DEFAULT_FILES = [join(here, ".env"), join(here, "..", ".env")];
 
+function loadFile(file) {
   const found = [];
 
   for (const line of readText(file).split(/\r?\n/)) {
@@ -40,4 +38,17 @@ export function loadEnv(file = join(here, ".env")) {
 
   // names only — never the values
   console.log(`Env file ${file} -> ${found.length ? found.join(", ") : "no KEY=value lines found"}`);
+}
+
+export function loadEnv(files = DEFAULT_FILES) {
+  const present = files.filter((file) => existsSync(file));
+
+  if (present.length === 0) {
+    console.error("No .env file found. Looked in:");
+    for (const file of files) console.error(`  ${file}`);
+    console.error('Create server/.env (the name is exactly ".env", no .txt) — copy server/.env.example.');
+    return;
+  }
+
+  for (const file of present) loadFile(file);
 }

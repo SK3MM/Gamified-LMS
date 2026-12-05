@@ -6,16 +6,20 @@ import { createContext, useContext } from "react";
 //   study     — BGM in the Library and while studying
 //   ingame    — BGM on the mode screens and in battle
 //   character — the characters' voice lines
+//   sfx       — click / selection / transition sounds
 export const DEFAULT_VOLUMES = {
   master: 100,
   home: 20,
   study: 20,
   ingame: 20,
   character: 100,
+  sfx: 100,
 };
 
 export const SoundContext = createContext({
   playVoice: () => {},
+  playHero: () => {},
+  playSfx: () => {},
   stopVoice: () => {},
   volumes: DEFAULT_VOLUMES,
   setVolume: () => {},

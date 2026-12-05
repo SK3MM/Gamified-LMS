@@ -33,7 +33,7 @@
   .rotate-icon {
     width: 84px;
     height: 84px;
-    color: #8c6ef5;
+    color: var(--gold-tone);
     animation: rotatePrompt 2.4s ease-in-out infinite;
   }
 

@@ -12,9 +12,12 @@ import { refreshTopics } from "./topics";
 
 const PENDING_KEY = "unform:pending-battles";
 
-// -> { battleId, questions: [{ id, lessonName, type, prompt, choices, answerIndex }] }
-export function startBattle(modeId, lessonIds) {
-  return api("/battles", { method: "POST", body: { modeId, lessonIds } });
+// -> { battleId, potions, inventory, questions: [{ id, lessonName, type, prompt, choices, answerIndex }] }
+// `potions`: the "before game" potions the player switched on (SECOND CHANCE,
+// DOUBLE COIN). The reply also holds `potions` (active in this battle) and
+// `inventory` (what the player still carries, for FREEZE / WISDOM).
+export function startBattle(modeId, lessonIds, potions = []) {
+  return api("/battles", { method: "POST", body: { modeId, lessonIds, potions } });
 }
 
 function readPending() {

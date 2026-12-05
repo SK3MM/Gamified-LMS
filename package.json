@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:all": "node scripts/dev.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "server": "node server/index.js",
     "server:dev": "node --watch server/index.js",
-    "start": "node server/index.js"
+    "start": "npm run build && node server/index.js",
+    "db:check": "node scripts/db-check.mjs"
   },
   "dependencies": {
     "mongodb": "^6.10.0",

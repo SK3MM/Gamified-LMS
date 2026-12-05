@@ -7,8 +7,11 @@ import { MongoClient } from "mongodb";
 //   users      { _id, email, passwordHash, educationLevel, username?, heroId?,
 //                gold, onboardingCompleted, createdAt }
 //   sessions   { _id: sha256(token), userId, expiresAt }             (TTL)
-//   lessons    { _id, userId, name, source, level, chapters[], doneChapters[],
-//                progress, stats, quiz{status,count,attempts}, createdAt, ... }
+//   lessons    { _id, userId, name, source, level, status, chapters[],
+//                doneChapters[], progress, stats, quiz{status,count,attempts},
+//                createdAt, ... }
+//   lessonSources { _id (= lesson id), userId, text, file }  <- the material
+//                each chapter of that lesson is written from
 //   questions  { _id, lessonId, userId, difficulty, type, prompt, choices,
 //                answerIndex }      <- the stored quiz bank, per lesson
 //   battles    { _id, userId, modeId, lessonIds[], total, finishedAt, result } (TTL)
@@ -36,6 +39,7 @@ export async function connectDb() {
     col("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     col("lessons").createIndex({ userId: 1, createdAt: 1 }),
     col("questions").createIndex({ lessonId: 1 }),
+    col("lessonSources").createIndex({ userId: 1 }),
     col("battles").createIndex({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 }),
   ]);
 }

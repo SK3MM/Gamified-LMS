@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { DEFAULT_VOLUMES, SoundContext } from "./soundContext";
-import homeMusic from "../assets/Music/Environment/BG-main.ogg";
-import studyMusic from "../assets/Music/Environment/STUDY&LIBRARY.ogg";
-import modeMusic from "../assets/Music/Environment/MODE-BGM.ogg";
-import gameplayTheme1 from "../assets/Music/Environment/GAMEPLAY-THEME1.ogg";
-import gameplayTheme2 from "../assets/Music/Environment/GAMEPLAY-THEME2.ogg";
+import { music } from "../lib/assets";
+
+const homeMusic = music("BG-main");
+const studyMusic = music("STUDY");
+const modeMusic = music("MODE-BGM");
+const gameplayTheme1 = music("GAMEPLAY-THEME1");
+const gameplayTheme2 = music("GAMEPLAY-THEME2");
+
+// Short interface sounds (src/assets/environment/music/)
+const SFX = {
+  click: music("click"), // confirm, select, start, play, home
+  selection: music("selection"), // pressing a character icon
+  transition: music("transition"), // the page wipe
+};
+
+const pickRandom = (list) => (list.length ? list[Math.floor(Math.random() * list.length)] : null);
 
 // ---------------------------------------------------------------------------
 // MUSIC 
@@ -168,9 +179,44 @@ export default function SoundProvider({ children }) {
     [stopVoice]
   );
 
+  // A hero's own line for an event: select, picked, login, idle, hit,
+  // takenHit, win, survive, lose. Events with several recordings (idle, hit,
+  // takenHit) pick one at random.
+  const playHero = useCallback(
+    (hero, event) => {
+      const line = hero?.sounds?.[event];
+      playVoice(Array.isArray(line) ? pickRandom(line) : line);
+    },
+    [playVoice]
+  );
+
+  // Interface sounds overlap freely (they do not cut a voice line).
+  const playSfx = useCallback((name) => {
+    const src = SFX[name];
+    if (!src) return;
+
+    const v = volumesRef.current;
+    const audio = new Audio(src);
+    audio.volume = (v.master / 100) * (v.sfx / 100);
+    audio.play().catch(() => {});
+  }, []);
+
+  // Any button / card marked data-sfx="click" or data-sfx="selection" makes
+  // its sound when pressed, so a page only has to add the attribute.
+  useEffect(() => {
+    function handleClick(event) {
+      const target = event.target.closest?.("[data-sfx]");
+      if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return;
+      playSfx(target.dataset.sfx);
+    }
+
+    document.addEventListener("click", handleClick, true);
+    return () => document.removeEventListener("click", handleClick, true);
+  }, [playSfx]);
+
   const value = useMemo(
-    () => ({ playVoice, stopVoice, volumes, setVolume }),
-    [playVoice, stopVoice, volumes, setVolume]
+    () => ({ playVoice, playHero, playSfx, stopVoice, volumes, setVolume }),
+    [playVoice, playHero, playSfx, stopVoice, volumes, setVolume]
   );
 
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;

@@ -107,7 +107,7 @@
   overflow-y: auto;
 
   border-radius: calc(var(--u) * 3);
-  background: #ffffff;
+  background: var(--surface-paper);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
@@ -117,7 +117,7 @@
   font-size: max(12px, calc(var(--u) * 6));
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: #8C6EF5;
+  color: var(--accent);
 }
 
 .shop-owned-empty {
@@ -125,7 +125,7 @@
   font-size: max(10px, calc(var(--u) * 3.6));
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 .shop-owned ul {
@@ -145,7 +145,7 @@
   padding: calc(var(--u) * 3) calc(var(--u) * 4);
 
   border-radius: calc(var(--u) * 2);
-  background: #8C6EF5;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -161,4 +161,41 @@
   flex: none;
   font-size: max(10px, calc(var(--u) * 3.8));
   font-weight: 900;
+}
+
+/* ---------- gold balance + purchase message ---------- */
+.shop-gold {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--u) * 12);
+  top: calc(var(--u) * 24);
+  margin: 0;
+
+  font-size: max(11px, calc(var(--u) * 5));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-page);
+}
+
+.shop-message {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--u) * 6);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 5);
+
+  border-radius: calc(var(--u) * 2);
+  background: var(--surface-paper);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-page);
+}
+
+.shop-buy:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

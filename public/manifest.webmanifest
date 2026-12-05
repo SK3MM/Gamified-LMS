@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "UNFORM — Learning Management System",
+  "short_name": "UNFORM",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "landscape",
+  "background_color": "#303030",
+  "theme_color": "#303030",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

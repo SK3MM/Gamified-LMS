@@ -6,6 +6,7 @@ import {
 } from "../lib/modes";
 import usePressNavigate from "../lib/usePressNavigate";
 import ReturnLink from "../components/ReturnLink";
+import PotionPanel from "../components/PotionPanel";
 import "../styles/SubPage.css";
 import "../styles/Play.css";
 
@@ -52,6 +53,7 @@ export default function Emperor() {
                   pressedId === mode.id ? "is-pressed" : ""
                 }`}
                 disabled={locked}
+                data-sfx="click"
                 onClick={() =>
                   press(mode.id, `/play/emperor/pick?mode=${mode.id}`)
                 }
@@ -75,6 +77,8 @@ export default function Emperor() {
           );
         })}
       </div>
+
+      <PotionPanel strip note="NO POTIONS IN NIGHTMARE" />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { SECTIONS } from "../lib/topics";
 import usePressNavigate from "../lib/usePressNavigate";
 import ReturnLink from "../components/ReturnLink";
+import PotionPanel from "../components/PotionPanel";
 import "../styles/SubPage.css";
 import "../styles/Play.css";
 
@@ -20,6 +21,7 @@ export default function Play() {
             <button
               type="button"
               className={`play-card ${pressedId === section.id ? "is-pressed" : ""}`}
+              data-sfx="click"
               onClick={() => press(section.id, `/play/${section.id}`)}
               aria-label={section.label}
             >
@@ -34,6 +36,8 @@ export default function Play() {
           </div>
         ))}
       </div>
+
+      <PotionPanel strip note="NO POTIONS IN NIGHTMARE" />
     </section>
   );
 }

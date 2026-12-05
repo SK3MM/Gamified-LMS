@@ -75,13 +75,12 @@ function ChapterSheet({ topic, chapter, index, count, animate, onFinished, busy 
   });
 
   const level = getEducationLevel(topic.level).label;
-  const bullets = visible.filter((block) => block.kind === "li" && block.text);
 
   return (
     <div className="chapter-white" onClick={done ? undefined : skip}>
       <article className="chapter-sheet">
         <p className="chapter-count">
-          CHAPTER {index + 1} / {count} · AI NOTES · {level}
+          CHAPTER {index + 1} / {count} · {level}
         </p>
         <h2 className="chapter-title">{chapter.title}</h2>
 
@@ -100,7 +99,7 @@ function ChapterSheet({ topic, chapter, index, count, animate, onFinished, busy 
             return <p key={i}>{block.text}{caret}</p>;
           })}
 
-          {bullets.length > 0 && (
+          {(chapter.keyPoints ?? []).length > 0 && (
             <ul className="chapter-points">
               {visible.map((block, i) =>
                 block.kind === "li" && block.text ? (
@@ -115,8 +114,52 @@ function ChapterSheet({ topic, chapter, index, count, animate, onFinished, busy 
 
         {done && (
           <button type="button" className="chapter-next" disabled={busy} onClick={onFinished}>
-            FINISHED
+            {index + 1 < count ? "NEXT CHAPTER >" : "FINISHED"}
           </button>
+        )}
+      </article>
+    </div>
+  );
+}
+
+// A chapter that is still being written, or one the student has to unlock by
+// finishing the chapter before it. Both update themselves (the live lesson
+// list arrives over SSE).
+function ChapterWaiting({ topic, chapter, index }) {
+  const { transitionTo } = usePageTransition();
+  const previous = index > 0 ? topic.chapters[index - 1] : null;
+  const locked = chapter.available && !chapter.unlocked;
+
+  return (
+    <div className="chapter-white">
+      <article className="chapter-sheet">
+        <p className="chapter-count">
+          CHAPTER {index + 1} / {topic.chapters.length}
+        </p>
+        <h2 className="chapter-title">{chapter.title}</h2>
+
+        {locked ? (
+          <>
+            <p className="chapter-wait">
+              FINISH CHAPTER {index} FIRST. CHAPTERS OPEN ONE AT A TIME.
+            </p>
+            <button
+              type="button"
+              className="chapter-next"
+              onClick={() => transitionTo(`/study/${topic.id}/${previous.id}`)}
+            >
+              GO TO CHAPTER {index}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="chapter-wait">
+              {chapter.status === "failed"
+                ? chapter.error || "THIS CHAPTER COULD NOT BE FINISHED."
+                : "THIS CHAPTER IS BEING WRITTEN. IT OPENS ON ITS OWN WHEN IT IS READY."}
+            </p>
+            <p className="chapter-skip">THIS PAGE UPDATES BY ITSELF</p>
+          </>
         )}
       </article>
     </div>
@@ -129,20 +172,29 @@ function ChapterSheet({ topic, chapter, index, count, animate, onFinished, busy 
 export default function Chapter() {
   const { topicId, chapterId } = useParams();
   const { transitionTo } = usePageTransition();
-  const { completeChapter } = useTopics();
-  const { lesson, error, loading } = useLesson(topicId);
-  const [finishedName, setFinishedName] = useState(null);
+  const { completeChapter, getTopic, ready } = useTopics();
+  const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
 
-  if (finishedName) {
+  const topic = getTopic(topicId);
+  const index = topic ? (topic.chapters ?? []).findIndex((chapter) => chapter.id === chapterId) : -1;
+  const view = index >= 0 ? topic.chapters[index] : null;
+  const readable = Boolean(view?.unlocked);
+
+  const { lesson, error, loading } = useLesson(topicId, {
+    enabled: readable,
+    revision: readable ? 1 : 0,
+  });
+
+  if (notice) {
     return (
       <section className="sub-page study">
         <div className="topic-modal-backdrop">
-          <div className="topic-modal chapter-finished" role="dialog" aria-modal="true" aria-label="Lesson finished">
-            <h2 className="delete-modal-title">LESSON FINISHED</h2>
-            <p className="chapter-finished-text">{finishedName} IS COMPLETE.</p>
-            <button type="button" onClick={() => transitionTo("/library")}>
+          <div className="topic-modal chapter-finished" role="dialog" aria-modal="true" aria-label={notice.title}>
+            <h2 className="delete-modal-title">{notice.title}</h2>
+            <p className="chapter-finished-text">{notice.text}</p>
+            <button type="button" onClick={() => transitionTo(`/study/${topicId}`)}>
               OK
             </button>
           </div>
@@ -151,33 +203,8 @@ export default function Chapter() {
     );
   }
 
-  if (error) {
-    return (
-      <section className="sub-page study">
-        <ReturnLink to={`/study/${topicId}`} />
-        <p className="study-status">{error}</p>
-      </section>
-    );
-  }
-
-  if (loading) {
-    return (
-      <section className="sub-page study chapter-page">
-        <ReturnLink to={`/study/${topicId}`} />
-        <div className="chapter-white" />
-      </section>
-    );
-  }
-
-  const chapters = lesson?.chapters ?? [];
-  const index = chapters.findIndex((chapter) => chapter.id === chapterId);
-  if (!lesson || index === -1) return <Navigate to={`/study/${topicId}`} replace />;
-
-  const chapter = chapters[index];
-  const isLast = index === chapters.length - 1;
-  const alreadyDone = lesson.doneChapters.includes(chapter.id);
-  // chapters already finished show at once; new ones are written live
-  const animate = !alreadyDone && !prefersReducedMotion();
+  if (!ready) return null;
+  if (!topic || index === -1) return <Navigate to={`/study/${topicId}`} replace />;
 
   async function handleFinished() {
     if (busy) return;
@@ -185,14 +212,24 @@ export default function Chapter() {
     setProblem("");
 
     try {
-      const { finished } = await completeChapter(lesson.id, chapter.id);
+      const { finished, lesson: updated } = await completeChapter(topic.id, chapterId);
 
       if (finished) {
-        setFinishedName(lesson.name.toUpperCase());
+        setNotice({ title: "LESSON FINISHED", text: `${updated.name.toUpperCase()} IS COMPLETE.` });
         return;
       }
 
-      transitionTo(isLast ? `/study/${lesson.id}` : `/study/${lesson.id}/${chapters[index + 1].id}`);
+      const next = updated.chapters[index + 1];
+      if (next?.unlocked) {
+        transitionTo(`/study/${updated.id}/${next.id}`);
+        return;
+      }
+
+      // the next chapter unlocks now but may still be written by the AI
+      setNotice({
+        title: `CHAPTER ${index + 1} FINISHED`,
+        text: "THE NEXT CHAPTER IS STILL BEING WRITTEN. IT OPENS ON THE STUDY PAGE AS SOON AS IT IS READY.",
+      });
     } catch (err) {
       setProblem(err.message);
     } finally {
@@ -202,19 +239,27 @@ export default function Chapter() {
 
   return (
     <section className="sub-page study chapter-page">
-      <ReturnLink to={`/study/${lesson.id}`} />
-      <h1 className="sr-only">{chapter.title}</h1>
+      <ReturnLink to={`/study/${topic.id}`} />
+      <h1 className="sr-only">{view.title}</h1>
 
-      <ChapterSheet
-        key={chapter.id}
-        topic={lesson}
-        chapter={chapter}
-        index={index}
-        count={chapters.length}
-        animate={animate}
-        busy={busy}
-        onFinished={handleFinished}
-      />
+      {readable && error && <p className="study-status">{error}</p>}
+
+      {readable && !error && (loading || !lesson) && <div className="chapter-white" />}
+
+      {readable && !error && lesson && (
+        <ChapterSheet
+          key={chapterId}
+          topic={lesson}
+          chapter={lesson.chapters[index]}
+          index={index}
+          count={lesson.chapters.length}
+          animate={!view.done && !prefersReducedMotion()}
+          busy={busy}
+          onFinished={handleFinished}
+        />
+      )}
+
+      {!readable && <ChapterWaiting topic={topic} chapter={view} index={index} />}
 
       {problem && <p className="chapter-problem">{problem}</p>}
     </section>

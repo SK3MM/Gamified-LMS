@@ -23,9 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# Secrets
+# Secrets (real values live only in server/.env — never commit them)
 .env
 .env.*
-!.env.example
+*.env
 server/.env
+!.env.example
+!server/.env.example
 *credentials*.env

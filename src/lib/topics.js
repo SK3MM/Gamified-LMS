@@ -5,10 +5,11 @@ import { api, ApiError } from "./api";
 // ---------------------------------------------------------------------------
 // TOPICS (library cards)
 // ---------------------------------------------------------------------------
-// Lessons live in MongoDB behind the server. The AI scans a new lesson, makes
-// it easy to understand for the player's education level, and splits it into
-// chapters with key points; it also writes the quiz questions in the
-// background and the server stores them with the lesson.
+// Lessons live in MongoDB behind the server. A new lesson is planned first
+// (chapters + the points each must teach), then the server writes ONE chapter
+// at a time, publishes it, and writes that chapter's quiz in the background.
+// The list is updated live over Server-Sent Events, so chapters appear without
+// a refresh; if that connection fails the store polls instead.
 //
 // The pages only call useTopics() (the list) or useLesson() (one lesson with
 // the full chapter text). The list is kept in a small shared store, so moving
@@ -16,8 +17,10 @@ import { api, ApiError } from "./api";
 //
 // Topic shape (from the server):
 //   id, name, source ("created" | "upload"), fileName, level, summary,
-//   chapters: [{ id, title }], doneChapters: [chapter id],
-//   progress (0-100, = chapters done), stats: { <stat key>: { played, wins } },
+//   status ("building" | "ready" | "failed"), statusMessage,
+//   chapters: [{ id, title, status, available, unlocked, done, quizStatus, error }],
+//   doneChapters: [chapter id], progress (0-100, = chapters done),
+//   stats: { <stat key>: { played, wins } },
 //   playable (1+ chapter studied and not finished), quizStatus,
 //   createdAt, finishedAt (set when every chapter is done)
 //
@@ -43,24 +46,25 @@ export const MODE_STATS = {
   emperor: ["critical", "nightmare"],
 };
 
-// Library uploads accept PDF and TXT only.
-export const ACCEPTED_FILES = ".pdf,.txt,application/pdf,text/plain";
-const ACCEPTED_EXTENSIONS = ["pdf", "txt"];
-const ACCEPTED_MIME = ["application/pdf", "text/plain", ""];
-const MAX_TEXT_CHARS = 200000;
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
+// Library uploads accept PDF, TXT, DOCX and PPTX.
+export const ACCEPTED_FILES =
+  ".pdf,.txt,.docx,.pptx,application/pdf,text/plain," +
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document," +
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const ACCEPTED_EXTENSIONS = ["pdf", "txt", "docx", "pptx"];
+const MAX_TEXT_CHARS = 300000;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 // Returns an error message for a rejected file, or "" when it is fine.
 export function validateTopicFile(file) {
   if (!file) return "CHOOSE A FILE FIRST.";
 
   const extension = file.name.split(".").pop().toLowerCase();
-  const allowed =
-    ACCEPTED_EXTENSIONS.includes(extension) &&
-    ACCEPTED_MIME.includes(file.type);
-  if (!allowed) return "ONLY PDF OR TXT FILES ARE ACCEPTED.";
+  if (!ACCEPTED_EXTENSIONS.includes(extension)) {
+    return "ONLY PDF, TXT, DOCX OR PPTX FILES ARE ACCEPTED.";
+  }
 
-  if (extension === "pdf" && file.size > MAX_PDF_BYTES) return "THE PDF IS TOO LARGE (10 MB MAX).";
+  if (file.size > MAX_FILE_BYTES) return "THE FILE IS TOO LARGE (10 MB MAX).";
   return "";
 }
 
@@ -98,15 +102,64 @@ function setState(patch) {
   listeners.forEach((listener) => listener());
 }
 
+// ---------- live updates ----------
+// Chapter 1 is published long before chapter 2 exists, so the list has to
+// change on its own. The server streams the fresh list over SSE; if that
+// connection cannot stay open, the store polls every few seconds instead.
+let events = null;
+let pollTimer = null;
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(() => {
+    refreshTopics().catch(() => {});
+  }, 5000);
+}
+
+function stopPolling() {
+  if (!pollTimer) return;
+  clearInterval(pollTimer);
+  pollTimer = null;
+}
+
+function connectEvents() {
+  if (events || typeof EventSource === "undefined") return;
+
+  events = new EventSource("/api/lessons/events");
+  events.onopen = stopPolling;
+  events.onerror = startPolling; // EventSource reconnects by itself
+  events.onmessage = (event) => {
+    let data;
+    try {
+      data = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (Array.isArray(data?.lessons)) setState({ ready: true, lessons: data.lessons, loadError: "" });
+  };
+}
+
+function disconnectEvents() {
+  events?.close();
+  events = null;
+  stopPolling();
+}
+
 // Signing in or out starts from nothing.
-export const resetTopics = () => setState({ ready: false, userId: null, lessons: [], loadError: "" });
+export const resetTopics = () => {
+  disconnectEvents();
+  setState({ ready: false, userId: null, lessons: [], loadError: "" });
+};
 
 let loading = null;
 
 // Reloads the player's lessons from the server (calls in flight are shared).
 export function refreshTopics() {
   loading ??= api("/lessons")
-    .then(({ userId, lessons }) => setState({ ready: true, userId, lessons, loadError: "" }))
+    .then(({ userId, lessons }) => {
+      setState({ ready: true, userId, lessons, loadError: "" });
+      connectEvents();
+    })
     .catch((error) => {
       if (!state.ready) setState({ loadError: error.message });
       throw error;
@@ -153,22 +206,26 @@ export function useTopics() {
       if (file.name.toLowerCase().endsWith(".txt")) {
         body.text = (await file.text()).slice(0, MAX_TEXT_CHARS);
       } else {
-        body.pdfBase64 = await fileToBase64(file);
+        // PDF stays a PDF (the AI reads it); DOCX/PPTX are unpacked on the server
+        body.fileBase64 = await fileToBase64(file);
       }
     }
 
     const { lesson } = await api("/lessons", { method: "POST", body });
-    setState({ lessons: [...state.lessons, lesson] });
+    if (!state.lessons.some((item) => item.id === lesson.id)) {
+      setState({ lessons: [...state.lessons, lesson] });
+    }
     return lesson;
   }, []);
 
-  // FINISHED at the bottom of a chapter. -> { finished } (true when it was the last one)
+  // FINISHED at the bottom of a chapter.
+  // -> { finished, lesson } (finished = it was the last chapter)
   const completeChapter = useCallback(async (id, chapterId) => {
     const { lesson, finished } = await api(`/lessons/${id}/chapters/${chapterId}/complete`, {
       method: "POST",
     });
     replaceLesson(lesson);
-    return { finished };
+    return { finished, lesson };
   }, []);
 
   // Deleting a lesson also deletes its stored quiz questions (on the server).
@@ -190,17 +247,22 @@ export function useTopics() {
   // ...and a lesson can only be PLAYED once 1+ of its chapters has been studied.
   const playable = useMemo(() => topics.filter((topic) => topic.playable), [topics]);
 
-  // The Library shows everything: lessons being studied first, finished
-  // (100%) lessons last, in the order they were finished.
-  const library = useMemo(
-    () => [
-      ...topics,
+  // The Library shows everything, in this order:
+  //   NEW       lessons that have not been started (newest first)
+  //   CURRENT   lessons being studied
+  //   FINISHED  finished (100%) lessons, in the order they were finished
+  const library = useMemo(() => {
+    const started = (topic) => (topic.progress ?? 0) > 0;
+    const added = (topic) => new Date(topic.createdAt).getTime() || 0;
+
+    return [
+      ...topics.filter((topic) => !started(topic)).sort((a, b) => added(b) - added(a)),
+      ...topics.filter(started),
       ...[...finished].sort(
         (a, b) => new Date(a.finishedAt).getTime() - new Date(b.finishedAt).getTime()
       ),
-    ],
-    [topics, finished]
-  );
+    ];
+  }, [topics, finished]);
 
   // Study can open any lesson in the Library, finished ones included.
   const getTopic = useCallback(
@@ -226,34 +288,37 @@ export function useTopics() {
   );
 }
 
-// One lesson with the full text of its chapters (for the Study chapter page).
+// One lesson with the full text of its unlocked chapters (for the chapter
+// page). `revision` refetches when the live list says a chapter just became
+// available; `enabled` keeps the request back until there is something to read.
 // -> { lesson, loading, error }
-export function useLesson(id) {
+export function useLesson(id, { revision = 0, enabled = true } = {}) {
   const navigate = useNavigate();
-  const [result, setResult] = useState({ id: null, lesson: null, error: "" });
+  const [result, setResult] = useState({ id: null, revision: -1, lesson: null, error: "" });
 
   useEffect(() => {
+    if (!enabled) return undefined;
     let cancelled = false;
 
     api(`/lessons/${id}`)
       .then(({ lesson }) => {
-        if (!cancelled) setResult({ id, lesson, error: "" });
+        if (!cancelled) setResult({ id, revision, lesson, error: "" });
       })
       .catch((error) => {
         if (cancelled) return;
         if (error instanceof ApiError && error.status === 401) navigate("/login", { replace: true });
-        else setResult({ id, lesson: null, error: error.message });
+        else setResult({ id, revision, lesson: null, error: error.message });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [id, navigate]);
+  }, [id, revision, enabled, navigate]);
 
-  const current = result.id === id;
+  const current = enabled && result.id === id && result.revision === revision;
   return {
     lesson: current ? result.lesson : null,
     error: current ? result.error : "",
-    loading: !current,
+    loading: enabled && !current,
   };
 }

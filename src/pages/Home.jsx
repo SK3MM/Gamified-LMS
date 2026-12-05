@@ -1,4 +1,3 @@
-import settingsIcon from "../assets/Settings-W.svg";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getHeroById } from "../data/heroes";
@@ -9,7 +8,12 @@ import { useTopics } from "../lib/topics";
 import { getProfile, logout } from "../lib/session";
 import { flushPendingBattles } from "../lib/battles";
 import VolumeSlider from "../components/VolumeSlider";
+import { getThemeIcons } from "../lib/themeIcons";
+import { useTheme } from "../context/themeContext";
 import "../styles/Home.css";
+
+const WELCOME_KEY = "unform:welcome-back";
+const IDLE_EVERY_MS = 2 * 60 * 1000; // an idle line every 2 minutes on Home
 
 // Bottom navigation: each tab opens its own screen.
 const TABS = [
@@ -22,8 +26,10 @@ export default function Home() {
   const navigate = useNavigate();
   const { setActiveHeroId, setUsername } = useHero();
   const { transitionTo } = usePageTransition();
-  const { volumes, setVolume } = useSound();
+  const { volumes, setVolume, playHero } = useSound();
   const { topics } = useTopics();
+  const { mode, toggleMode } = useTheme();
+  const icons = getThemeIcons(mode);
 
   const [profile, setProfile] = useState(null);
   const [gold, setGold] = useState(0);
@@ -64,6 +70,16 @@ export default function Home() {
         setProfile(data);
         setGold(data.gold ?? 0);
         setActiveHeroId(data.heroId);
+
+        // back after 24 hours or more: the hero says hello (once per login)
+        try {
+          if (sessionStorage.getItem(WELCOME_KEY)) {
+            sessionStorage.removeItem(WELCOME_KEY);
+            playHero(getHeroById(data.heroId), "login");
+          }
+        } catch {
+          /* storage unavailable */
+        }
         setUsername(data.username); // drives the background text
       } catch (error) {
         console.error("Home load error:", error);
@@ -76,7 +92,7 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, [navigate, setActiveHeroId, setUsername]);
+  }, [navigate, setActiveHeroId, setUsername, playHero]);
 
   // Close the settings menu on outside click / Escape.
   useEffect(() => {
@@ -102,6 +118,18 @@ export default function Home() {
   }, [menuOpen]);
 
   const hero = getHeroById(profile?.heroId);
+  const heroId = hero?.id;
+
+  // While the player stays on Home, the hero speaks now and then (random line).
+  useEffect(() => {
+    if (!heroId) return undefined;
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") playHero(getHeroById(heroId), "idle");
+    }, IDLE_EVERY_MS);
+
+    return () => clearInterval(timer);
+  }, [heroId, playHero]);
 
   async function handleLogout() {
     setMenuOpen(false);
@@ -135,7 +163,7 @@ export default function Home() {
           aria-haspopup="true"
           aria-expanded={menuOpen}
         >
-          <img src={settingsIcon} alt="" draggable="false" />
+          <img src={icons.settings} alt="" draggable="false" />
         </button>
 
         {menuOpen && (
@@ -143,6 +171,23 @@ export default function Home() {
             {profile?.username && (
               <p className="home-menu-user">@{profile.username}</p>
             )}
+
+            {/* Light / dark look */}
+            <div className="home-menu-theme">
+              <span className="home-menu-heading">APPEARANCE</span>
+              <button
+                type="button"
+                className={`home-theme ${mode === "dark" ? "is-dark" : ""}`}
+                role="switch"
+                aria-checked={mode === "dark"}
+                onClick={toggleMode}
+              >
+                <span className="home-theme-track" aria-hidden="true">
+                  <i />
+                </span>
+                <span className="home-theme-text">DARK MODE</span>
+              </button>
+            </div>
 
             {/* Volume controls */}
             <div className="home-menu-volume">
@@ -172,6 +217,11 @@ export default function Home() {
                 label="CHARACTER"
                 value={volumes.character}
                 onChange={(value) => setVolume("character", value)}
+              />
+              <VolumeSlider
+                label="SFX"
+                value={volumes.sfx}
+                onChange={(value) => setVolume("sfx", value)}
               />
             </div>
 
@@ -246,6 +296,7 @@ export default function Home() {
           type="button"
           className="home-action"
           aria-label="Play"
+          data-sfx="click"
           onClick={() => transitionTo("/play")}
         >
           PLAY

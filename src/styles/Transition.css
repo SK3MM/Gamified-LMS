@@ -5,8 +5,8 @@
 */
 .page-transition {
   --slant: min(40vh, 30vw);
-  --wipe-green: #81E87C;
-  --wipe-violet: #8C6EF5;
+  --wipe-green: var(--accent-strong);
+  --wipe-violet: var(--accent);
   --wipe-ms: 0.55s;
   --wipe-delay: 0.18s;
   --wipe-ease: cubic-bezier(0.7, 0, 0.2, 1);

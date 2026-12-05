@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { TransitionContext } from "./transitionContext";
 import PageTransition from "../components/PageTransition";
+import { useSound } from "./soundContext";
 
 // Timings (ms) — keep in sync with src/styles/Transition.css
 const COVER_MS = 750; // green sweeps in, violet follows (0.18s delay)
@@ -14,6 +15,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 //   cover  -> navigate while fully covered -> hold (loading) -> reveal
 export default function TransitionProvider({ children }) {
   const navigate = useNavigate();
+  const { playSfx } = useSound();
   const [phase, setPhase] = useState("idle"); // idle | cover | hold | reveal
   const busy = useRef(false);
   const mounted = useRef(true);
@@ -30,6 +32,7 @@ export default function TransitionProvider({ children }) {
       if (busy.current) return;
       busy.current = true;
 
+      playSfx("transition");
       setPhase("cover");
       await wait(COVER_MS);
 
@@ -43,7 +46,7 @@ export default function TransitionProvider({ children }) {
       if (mounted.current) setPhase("idle");
       busy.current = false;
     },
-    [navigate]
+    [navigate, playSfx]
   );
 
   const value = useMemo(() => ({ transitionTo, phase }), [transitionTo, phase]);

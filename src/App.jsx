@@ -4,6 +4,7 @@ import AnimatedBackground from "./components/AnimatedBackground";
 import DotGrid from "./components/DotGrid";
 import RotateNotice from "./components/RotateNotice";
 import { useHero } from "./context/heroContext";
+import { useTheme } from "./context/themeContext";
 import { getPageLayout, resolveBackground } from "./config/pageLayout";
 
 import Login from "./pages/Login";
@@ -24,11 +25,16 @@ import LessonPick from "./pages/LessonPick";
 function App() {
   const location = useLocation();
   const { activeHero, username } = useHero();
+  const { mode } = useTheme();
 
   // Which pages get the DotGrid / animated background is set in
   // src/config/pageLayout.js — nothing is hard-coded here.
   const { dotGrid, background } = getPageLayout(location.pathname);
-  const backgroundProps = resolveBackground(background, { hero: activeHero, username });
+  const backgroundProps = resolveBackground(background, {
+    hero: activeHero,
+    username,
+    theme: mode,
+  });
 
   return (
     <>

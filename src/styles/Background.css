@@ -1,7 +1,7 @@
 .animated-background {
   position: fixed;
   inset: 0;
-  background: var(--bg-color, #f2f0e8);
+  background: var(--bg-color, var(--surface-page));
   overflow: hidden;
   z-index: 0;
   pointer-events: none;

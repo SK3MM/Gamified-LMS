@@ -20,6 +20,13 @@ export default function Login() {
     try {
       const profile = await login(email.trim().toLowerCase(), password);
 
+      // Away for 24 hours or more: Home plays the character's login line.
+      try {
+        if (profile.welcomeBack) sessionStorage.setItem("unform:welcome-back", "1");
+      } catch {
+        /* storage unavailable — the greeting is simply skipped */
+      }
+
       // Resume onboarding where the player left off, otherwise go Home.
       if (!profile.username) {
         navigate("/username", { replace: true });

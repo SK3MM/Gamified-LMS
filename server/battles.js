@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import {
+  BEFORE_GAME_POTIONS,
   DIFFICULTIES,
+  DOUBLE_COIN_FACTOR,
   GAME_MODES,
+  IN_GAME_POTIONS,
   pickQuestionCount,
   rewardFor,
 } from "../shared/gameRules.js";
@@ -49,6 +52,28 @@ function pickQuestions({ lessons, bank, count, difficulty }) {
   return shuffle(chosen).slice(0, count);
 }
 
+// ---------- potions ----------
+// Takes one potion from the player in a single update; false when none is left.
+async function takePotion(userId, potionId) {
+  const taken = await col("users").findOneAndUpdate(
+    { _id: userId, [`potions.${potionId}`]: { $gte: 1 } },
+    { $inc: { [`potions.${potionId}`]: -1 } },
+    { returnDocument: "after" }
+  );
+  return Boolean(taken);
+}
+
+const giveBack = (userId, potionIds) =>
+  potionIds.length === 0
+    ? null
+    : col("users").updateOne(
+        { _id: userId },
+        { $inc: Object.fromEntries(potionIds.map((id) => [`potions.${id}`, 1])) }
+      );
+
+const inventoryOf = async (userId) =>
+  (await col("users").findOne({ _id: userId }, { projection: { potions: 1 } }))?.potions ?? {};
+
 export default function battleRoutes(route) {
   route("POST", "/api/battles", { auth: true, maxBytes: 5_000 }, async ({ user, body }) => {
     const mode = GAME_MODES[String(body.modeId)];
@@ -85,6 +110,24 @@ export default function battleRoutes(route) {
       throw new HttpError(503, "QUIZ_NOT_READY", "THE QUESTIONS ARE NOT READY. TRY AGAIN IN A MOMENT.");
     }
 
+    // Potions activated before the game (SECOND CHANCE, DOUBLE COIN). None in
+    // NIGHTMARE. They are taken from the player here; whatever is not used up
+    // is given back when the battle ends.
+    const wanted = mode.potions
+      ? [...new Set(Array.isArray(body.potions) ? body.potions.map(String) : [])].filter((id) =>
+          BEFORE_GAME_POTIONS.includes(id)
+        )
+      : [];
+    const armed = [];
+    for (const id of wanted) {
+      if (await takePotion(user._id, id)) {
+        armed.push(id);
+        continue;
+      }
+      await giveBack(user._id, armed);
+      throw new HttpError(409, "NO_POTION", "YOU DO NOT HAVE THAT POTION.");
+    }
+
     const nameOf = new Map(lessons.map((lesson) => [lesson._id, lesson.name]));
     const battle = {
       _id: randomUUID(),
@@ -92,6 +135,8 @@ export default function battleRoutes(route) {
       modeId: mode.id,
       lessonIds: ids,
       total: picked.length,
+      potions: armed,
+      secondChanceUsed: false,
       createdAt: new Date(),
       finishedAt: null,
       result: null,
@@ -102,6 +147,8 @@ export default function battleRoutes(route) {
       status: 201,
       body: {
         battleId: battle._id,
+        potions: armed, // what is active in this battle
+        inventory: await inventoryOf(user._id), // what the player still carries
         questions: picked.map((question) => ({
           id: question._id,
           lessonName: nameOf.get(question.lessonId),
@@ -135,7 +182,17 @@ export default function battleRoutes(route) {
 
     const mode = GAME_MODES[battle.modeId];
     const outcome = result === "survived" && !mode.survivable ? "lose" : result;
-    const reward = rewardFor(mode, battle.total, outcome);
+    let reward = rewardFor(mode, battle.total, outcome);
+
+    // DOUBLE COIN doubles the gold earned; if nothing was earned it is not spent.
+    // SECOND CHANCE that was never needed is not spent either.
+    const armed = battle.potions ?? [];
+    const refund = [];
+    const doubled = armed.includes("double-coin-potion") && reward > 0;
+    if (doubled) reward *= DOUBLE_COIN_FACTOR;
+    else if (armed.includes("double-coin-potion")) refund.push("double-coin-potion");
+    if (armed.includes("second-chance") && !battle.secondChanceUsed) refund.push("second-chance");
+    await giveBack(user._id, refund);
 
     // a battle counts as one match, for the first lesson of the battle
     await col("lessons").updateOne(
@@ -149,6 +206,35 @@ export default function battleRoutes(route) {
     );
     if (reward > 0) await col("users").updateOne({ _id: user._id }, { $inc: { gold: reward } });
 
-    return { body: { reward, result: outcome } };
+    return { body: { reward, result: outcome, doubled } };
+  });
+
+  // A potion is used during a battle.
+  //   second-chance — the player was defeated mid quiz and is revived (once)
+  //   freeze / wisdom — taken from the player's potions
+  route("POST", "/api/battles/:id/potion", { auth: true, maxBytes: 1_000 }, async ({ user, params, body }) => {
+    const potionId = String(body.potionId ?? "");
+
+    const battle = await col("battles").findOne({ _id: params.id, userId: user._id, finishedAt: null });
+    if (!battle) throw new HttpError(404, "NOT_FOUND", "BATTLE NOT FOUND.");
+    if (!GAME_MODES[battle.modeId]?.potions) {
+      throw new HttpError(403, "NO_POTIONS_HERE", "NO POTIONS CAN BE USED IN THIS MODE.");
+    }
+
+    if (potionId === "second-chance") {
+      const marked = await col("battles").updateOne(
+        { _id: battle._id, potions: "second-chance", secondChanceUsed: { $ne: true } },
+        { $set: { secondChanceUsed: true } }
+      );
+      if (marked.modifiedCount !== 1) throw new HttpError(409, "NOT_ACTIVE", "SECOND CHANCE IS NOT ACTIVE.");
+    } else if (IN_GAME_POTIONS.includes(potionId)) {
+      if (!(await takePotion(user._id, potionId))) {
+        throw new HttpError(409, "NO_POTION", "YOU DO NOT HAVE THAT POTION.");
+      }
+    } else {
+      throw new HttpError(400, "BAD_POTION", "UNKNOWN POTION.");
+    }
+
+    return { body: { ok: true, inventory: await inventoryOf(user._id) } };
   });
 }

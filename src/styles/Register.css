@@ -20,7 +20,7 @@
 
   padding: 34px 22px 26px;
 
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--veil-card);
   border-radius: 12px;
 
   backdrop-filter: blur(3px);
@@ -36,7 +36,7 @@
   font-weight: 900;
   text-align: center;
 
-  color: #8C6EF5;
+  color: var(--accent);
   letter-spacing: -0.5px;
 }
 
@@ -57,7 +57,7 @@
   border-radius: 9px;
 
   background: #dedede;
-  color: #34332f;
+  color: var(--ink-strong);
 
   font-family: inherit;
   font-size: 13px;
@@ -67,14 +67,14 @@
 }
 
 .register-form input::placeholder {
-  color: #888888;
+  color: var(--ink-muted);
   letter-spacing: 1px;
   font-size: 11px;
 }
 
 .register-form input:focus {
-  background: #f4f1eb;
-  box-shadow: 0 0 0 2px #8C6EF5;
+  background: var(--surface-card);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .register-password {
@@ -94,7 +94,7 @@
   border: none;
   background: transparent;
 
-  color: #777777;
+  color: var(--ink-muted);
   font-size: 10px;
   font-weight: bold;
   cursor: pointer;
@@ -115,7 +115,7 @@
   border: none;
   border-radius: 9px;
 
-  background: #8C6EF5;
+  background: var(--accent);
   color: #ffffff;
 
   font-family: Impact, sans-serif;
@@ -127,7 +127,7 @@
 }
 
 .register-button:hover {
-  background: #75F56E;
+  background: var(--accent-strong);
   transform: translateY(-2px);
 }
 
@@ -144,11 +144,11 @@
   font-size: 9px;
   font-weight: bold;
   letter-spacing: 0.4px;
-  color: #514a3d;
+  color: var(--ink-soft);
 }
 
 .register-footer a {
-  color: #8C6EF5;
+  color: var(--accent);
   text-decoration: none;
   font-weight: 900;
 }
@@ -184,7 +184,7 @@
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 1px;
-  color: #777777;
+  color: var(--ink-muted);
 }
 
 .register-level {
@@ -196,7 +196,7 @@
 
   border-radius: 9px;
   background: #dedede;
-  color: #34332f;
+  color: var(--ink-strong);
   cursor: pointer;
 
   font-size: 11px;
@@ -220,21 +220,21 @@
 }
 
 .register-level:hover {
-  background: #75F56E;
+  background: var(--accent-strong);
 }
 
 .register-level.is-selected {
-  background: #8C6EF5;
+  background: var(--accent);
   color: #ffffff;
 }
 
 .register-level.is-selected:hover {
-  background: #75F56E;
-  color: #34332f;
+  background: var(--accent-strong);
+  color: var(--ink-strong);
 }
 
 .register-level:focus-within {
-  box-shadow: 0 0 0 2px #8C6EF5;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 /* ---------- ACCOUNT SUCCESSFULLY CREATED ---------- */
@@ -251,5 +251,5 @@
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1px;
-  color: #514a3d;
+  color: var(--ink-soft);
 }

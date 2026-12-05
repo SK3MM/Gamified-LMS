@@ -21,7 +21,7 @@
   padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4);
 
   border-radius: calc(var(--u) * 3);
-  background: #d9d9d9;
+  background: var(--surface-muted);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
   text-align: center;
 }
@@ -36,7 +36,7 @@
   font-weight: 900;
   letter-spacing: 0.03em;
   line-height: 1.2;
-  color: #111;
+  color: var(--ink-panel);
 }
 
 .progress-overall dd {
@@ -44,7 +44,7 @@
   font-size: max(18px, calc(var(--u) * 15));
   font-weight: 900;
   line-height: 1.1;
-  color: #111;
+  color: var(--ink-panel);
 }
 
 /* ---------- body: topics (left) + modes (right) ---------- */
@@ -68,7 +68,7 @@
   font-size: max(11px, calc(var(--u) * 4));
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 /* ---------- topic progression ---------- */
@@ -80,7 +80,7 @@
   padding: calc(var(--u) * 5) calc(var(--u) * 5);
 
   border-radius: calc(var(--u) * 3);
-  background: #d9d9d9;
+  background: var(--surface-muted);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
@@ -95,21 +95,21 @@
   margin: 0;
   font-size: max(10px, calc(var(--u) * 4));
   font-weight: 900;
-  color: #111;
+  color: var(--ink-panel);
   overflow-wrap: anywhere;
 }
 
 .progress-label {
   font-size: max(8px, calc(var(--u) * 2.6));
   font-weight: 600;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 .progress-percent {
   flex: none;
   font-size: max(13px, calc(var(--u) * 7));
   font-weight: 900;
-  color: #111;
+  color: var(--ink-panel);
 }
 
 .progress-bar {
@@ -124,7 +124,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #75F56E;
+  background: var(--accent-strong);
 }
 
 /* ---------- modes ---------- */
@@ -137,7 +137,7 @@
   padding: calc(var(--u) * 6) calc(var(--u) * 6);
 
   border-radius: calc(var(--u) * 3);
-  background: #d9d9d9;
+  background: var(--surface-muted);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
@@ -146,7 +146,7 @@
   font-size: max(9px, calc(var(--u) * 3.6));
   font-weight: 900;
   letter-spacing: 0.03em;
-  color: #111;
+  color: var(--ink-panel);
   overflow-wrap: anywhere;
 }
 
@@ -162,7 +162,7 @@
   font-size: max(8px, calc(var(--u) * 3));
   font-weight: 800;
   line-height: 1.3;
-  color: #111;
+  color: var(--ink-panel);
 }
 
 .progress-mode dt {
@@ -171,7 +171,7 @@
 
 .progress-mode dd {
   margin: 0;
-  color: #4a4439;
+  color: var(--ink-body);
 }
 
 .progress-mode dd.is-split {

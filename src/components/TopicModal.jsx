@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import returnIcon from "../assets/return-B.svg";
+import { getThemeIcons } from "../lib/themeIcons";
+import { useTheme } from "../context/themeContext";
 import {
   ACCEPTED_FILES,
   topicNameFromFile,
@@ -9,8 +10,12 @@ import {
 // Pop-up opened by the "+" card.
 //   choose  -> "Create your topic" / "Upload your topic"
 //   create  -> name (+ optional notes)
-//   upload  -> PDF or TXT file only
+//   upload  -> PDF, TXT, DOCX or PPTX file
+// The lesson is saved as soon as the AI has read the file and planned the
+// chapters; chapter 1 appears in the Library while the rest are still written.
 export default function TopicModal({ onClose, onAdd }) {
+  const { mode } = useTheme();
+  const icons = getThemeIcons(mode);
   const [step, setStep] = useState("choose");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -95,7 +100,7 @@ export default function TopicModal({ onClose, onAdd }) {
     >
       <div className="topic-modal" role="dialog" aria-modal="true" aria-label="Add a topic">
         <button type="button" className="topic-modal-close" aria-label="Close" onClick={onClose}>
-          <img src={returnIcon} alt="Return" draggable="false" />
+          <img src={icons.return} alt="Return" draggable="false" />
         </button>
 
         {step === "choose" && (
@@ -128,7 +133,7 @@ export default function TopicModal({ onClose, onAdd }) {
                   className="topic-modal-file"
                   onClick={() => fileInput.current?.click()}
                 >
-                  {file ? file.name : "CHOOSE A PDF OR TXT FILE"}
+                  {file ? file.name : "CHOOSE A PDF, TXT, DOCX OR PPTX FILE"}
                 </button>
               </>
             )}
@@ -158,13 +163,17 @@ export default function TopicModal({ onClose, onAdd }) {
             {message && <p className="topic-modal-message">{message}</p>}
             {reason && <p className="topic-modal-reason">{reason}</p>}
 
+            <p className="topic-modal-reason">
+              CHAPTER 1 OPENS AS SOON AS THE AI FINISHES IT. THE NEXT CHAPTERS FOLLOW ONE AT A TIME.
+            </p>
+
             <div className="topic-modal-actions">
               <button type="button" className="is-ghost" onClick={() => goTo("choose")}>
                 BACK
               </button>
               <button type="submit" disabled={saving}>
                 {saving
-                  ? "AI IS READING YOUR LESSON..."
+                  ? "READING YOUR LESSON..."
                   : step === "create"
                     ? "CREATE"
                     : "UPLOAD"}

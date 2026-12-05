@@ -64,9 +64,9 @@ button.lesson-card:hover {
   min-height: 14px;
 
   box-sizing: border-box;
-  border: max(1.5px, calc(var(--u) * 0.9)) solid #1c1c24;
+  border: max(1.5px, calc(var(--u) * 0.9)) solid var(--ink);
   border-radius: calc(var(--u) * 2);
-  color: #1c1c24;
+  color: var(--ink);
 }
 
 .lesson-card-check svg {
@@ -86,7 +86,7 @@ button.lesson-card:hover {
   font-weight: 700;
   letter-spacing: 0.03em;
   text-align: center;
-  color: #111;
+  color: var(--ink-page);
   overflow-wrap: anywhere;
 }
 
@@ -101,7 +101,7 @@ button.lesson-card:hover {
   font-size: max(13px, calc(var(--u) * 8));
   font-weight: 900;
   letter-spacing: 0.01em;
-  color: #111;
+  color: var(--ink-page);
 }
 
 .daily-cards {
@@ -124,7 +124,7 @@ button.lesson-card:hover {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 /* ---------- a lesson that cannot be played yet (no chapter studied) ---------- */

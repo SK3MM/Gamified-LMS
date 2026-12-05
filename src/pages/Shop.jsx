@@ -1,22 +1,41 @@
+import { useState } from "react";
 import { SHOP_ITEMS } from "../data/shopItems";
-import { useTopics } from "../lib/topics";
-import { readPotions } from "../lib/inventory";
+import { buyPotion, usePotions } from "../lib/potions";
 import ReturnLink from "../components/ReturnLink";
 import "../styles/SubPage.css";
 import "../styles/Shop.css";
 
-// Power-up shop. The layout follows the design; BUY has no effect yet (the
-// shop is static for now). The side panel lists only the potions the player
-// owns, so it stays empty until potions are added to the inventory.
+// Potion shop. BUY spends gold (earned by playing quizzes) and adds the potion
+// to the player's potions. The side panel lists the potions the player owns.
 export default function Shop() {
-  const { userId } = useTopics();
-  const potions = readPotions(userId);
+  const { gold, potions, setState } = usePotions();
+  const [busyId, setBusyId] = useState(null);
+  const [message, setMessage] = useState("");
+
   const owned = SHOP_ITEMS.filter((item) => potions[item.id] > 0);
+
+  async function handleBuy(item) {
+    if (busyId) return;
+    setBusyId(item.id);
+    setMessage("");
+
+    try {
+      const profile = await buyPotion(item.id);
+      setState({ ready: true, gold: profile.gold ?? 0, potions: profile.potions ?? {} });
+      setMessage(`${item.name} BOUGHT.`);
+    } catch (error) {
+      setMessage(error.message || "COULD NOT BUY THAT.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <section className="sub-page shop">
       <ReturnLink to="/home" />
       <h1 className="sr-only">Shop</h1>
+
+      <p className="shop-gold">GOLDS {gold}</p>
 
       <ul className="shop-items">
         {SHOP_ITEMS.map((item) => (
@@ -30,12 +49,21 @@ export default function Shop() {
               type="button"
               className="shop-buy"
               aria-label={`Buy ${item.name}`}
+              disabled={busyId !== null}
+              data-sfx="click"
+              onClick={() => handleBuy(item)}
             >
               BUY
             </button>
           </li>
         ))}
       </ul>
+
+      {message && (
+        <p className="shop-message" role="status">
+          {message}
+        </p>
+      )}
 
       {/* Side panel: the potions the player owns */}
       <aside className="shop-owned" aria-label="Your potions">

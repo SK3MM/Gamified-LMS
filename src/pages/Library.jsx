@@ -52,6 +52,7 @@ export default function Library() {
               until the player deletes them. */}
           {library.map((topic) => {
             const done = Boolean(topic.finishedAt);
+            const building = (topic.status ?? "ready") === "building";
             return (
               <div className="library-item" key={topic.id}>
                 <button
@@ -61,7 +62,7 @@ export default function Library() {
                 >
                   {done && <span className="library-card-done">DONE</span>}
                   <span className="library-card-progress">
-                    PROGRESS {topic.progress}%
+                    {building ? "WRITING…" : topic.status === "failed" ? "INCOMPLETE" : `PROGRESS ${topic.progress}%`}
                   </span>
                 </button>
                 <span className="library-card-name">{topic.name.toUpperCase()}</span>

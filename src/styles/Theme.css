@@ -1,0 +1,299 @@
+/*
+  Palette for the two looks. Every stylesheet reads these tokens, so a screen
+  only has to be built once:
+    light — the original cream / violet screen
+    dark  — the grey / gold screen from the blueprint
+  The constants from the blueprint are GREEN, GOLD, BLACK and GREY.
+*/
+:root {
+  --green: #82db69;
+  --gold: #d4ad68;
+  --black: #1e1e1e;
+  --grey: #303030;
+
+  /* surfaces */
+  --surface: #f1eee6;
+  --surface-page: #f2f0e8;
+  --surface-card: #f4f1eb;
+  --surface-soft: #f4f3ef;
+  --surface-raised: #e4e3df;
+  --surface-sunk: #cfcfcb;
+  --surface-muted: #d9d9d9;
+  --surface-paper: #ffffff;
+  --veil-card: rgba(255, 255, 255, 0.78);
+
+  /* type */
+  --ink: #1c1c1c;
+  --ink-strong: #2a2620;
+  --ink-body: #4a4439;
+  --ink-soft: #514a3d;
+  --ink-muted: #6b665b;
+  --ink-faint: #8a8472;
+  --ink-label: var(--accent); /* light look: purple (no gold) */
+
+  /* interactions */
+  --accent: #8c6ef5;
+  --accent-rgb: 140, 110, 245;
+  --accent-soft: #b9aef2;
+  --accent-strong: #82db69;
+  --accent-strong-rgb: 130, 219, 105;
+  --gold-tone: var(--accent); /* light look: what used to be gold is purple */
+  --danger: #a52d3b;
+
+  /* text colours that differ between the looks */
+  --ink-page: #111; /* text outside cards */
+  --ink-panel: #111; /* text on a panel (Progress, Study headings) */
+  --ink-paper: #222; /* text the AI writes on the study sheet */
+  --panel-ink: #1e1e1e; /* Home progress panel */
+  --panel-ink-faint: #1e1e1e;
+  --currency-ink: #1e1e1e; /* GOLDS */
+}
+
+[data-theme="dark"] {
+  --surface: #303030;
+  --surface-page: #303030;
+  --surface-card: #1e1e1e;
+  --surface-soft: #1e1e1e;
+  --surface-raised: #1e1e1e;
+  --surface-sunk: #303030;
+  --surface-muted: #1e1e1e;
+  --surface-paper: #303030;
+  --veil-card: rgba(30, 30, 30, 0.92);
+
+  --ink: #d4ad68;
+  --ink-strong: #d4ad68;
+  --ink-body: #eae6dc;
+  --ink-soft: #eae6dc;
+  --ink-muted: #b4b0a6;
+  --ink-faint: #948f85;
+  --ink-label: #d4ad68;
+
+  --accent: #d4ad68;
+  --accent-rgb: 212, 173, 104;
+  --accent-soft: #8a7245;
+  --accent-strong: #82db69;
+  --accent-strong-rgb: 130, 219, 105;
+  --gold-tone: #d4ad68;
+  --danger: #c9555b;
+
+  --ink-page: #d4ad68; /* text outside cards = gold */
+  --ink-panel: #d4ad68;
+  --ink-paper: #ffffff; /* what the AI writes = white */
+  --panel-ink: #eae6dc;
+  --panel-ink-faint: #948f85;
+  --currency-ink: #d4ad68;
+}
+
+/* The page itself (behind the animated background) */
+body,
+#root {
+  background: var(--surface-page);
+}
+
+/* ---------- Background text: one colour per look, same low opacity ---------- */
+/* light = PURPLE, dark = GOLD. A hero's own title colour still wins (it is
+   passed inline as --bg-text-color). */
+.typography-content {
+  color: var(--bg-text-color, rgba(140, 110, 245, 0.5));
+}
+
+[data-theme="dark"] .typography-content {
+  color: var(--bg-text-color, rgba(212, 173, 104, 0.3));
+}
+
+/* ---------- Dot grid ---------- */
+[data-theme="dark"] .dot-grid {
+  background-image: radial-gradient(
+    circle,
+    rgba(212, 173, 104, 0.22) 1px,
+    transparent 1.2px
+  );
+}
+
+/* ---------- Surfaces that are translucent and cannot be a flat token ---------- */
+[data-theme="dark"] .home-panel {
+  background: rgba(30, 30, 30, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .home-nav {
+  background: rgba(30, 30, 30, 0.6);
+}
+
+[data-theme="dark"] .home-nav button + button {
+  border-left-color: rgba(212, 173, 104, 0.35);
+}
+
+[data-theme="dark"] .home-nav button:hover {
+  background: rgba(212, 173, 104, 0.12);
+}
+
+[data-theme="dark"] .home-subject-bar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .home-tag {
+  color: var(--black);
+}
+
+[data-theme="dark"] .home-menu-user,
+[data-theme="dark"] .home-menu-heading {
+  color: var(--gold-tone);
+}
+
+/* gold buttons carry dark type so the label stays readable */
+[data-theme="dark"] .home-menu button {
+  color: var(--black);
+}
+
+/* the gear was drawn dark for the cream screen; the gold artwork stands alone */
+[data-theme="dark"] .home-settings-button img {
+  filter: none;
+}
+
+[data-theme="dark"] .volume-slider input::-webkit-slider-runnable-track,
+[data-theme="dark"] .volume-slider input::-moz-range-track {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] .rotate-notice {
+  background: var(--black);
+}
+
+[data-theme="dark"] .rotate-icon {
+  color: var(--gold-tone);
+}
+
+
+/* =========================================================================
+   TEXT BOXES — fixed #303030 with gold text, in both looks
+   (login, username, the library's add-a-lesson box)
+   ========================================================================= */
+.login-form input,
+.login-form input:focus,
+.username-card input,
+.username-card input:focus,
+.topic-modal-form input[type="text"],
+.topic-modal-form textarea {
+  background: #303030;
+  color: #d4ad68;
+  caret-color: #d4ad68;
+  border-color: #303030;
+}
+
+.login-form input::placeholder,
+.username-card input::placeholder,
+.topic-modal-form input::placeholder,
+.topic-modal-form textarea::placeholder {
+  color: #d4ad68;
+  opacity: 0.55;
+}
+
+/* the browser's autofill paints its own colour: keep ours */
+.login-form input:-webkit-autofill,
+.username-card input:-webkit-autofill,
+.topic-modal-form input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px #303030 inset;
+  -webkit-text-fill-color: #d4ad68;
+  caret-color: #d4ad68;
+}
+
+.login-form .password-toggle {
+  color: #d4ad68;
+}
+
+/* =========================================================================
+   DARK LOOK — cards are black (#1E1E1E): text outside = gold, inside = white
+   (a card still turns green when hovered / pressed / selected)
+   ========================================================================= */
+[data-theme="dark"] .library-card:not(:hover):not(:active),
+[data-theme="dark"] .lesson-card:not(:hover):not(:active):not(.is-selected),
+[data-theme="dark"] .play-card:not(:hover):not(:active):not(.is-pressed) {
+  background: #ff0000;
+  color: #fff;
+}
+
+[data-theme="dark"] .library-card.is-add:not(:hover):not(:active) {
+  border-color: #d4ad68;
+}
+
+/* a finished lesson / chapter keeps a gold edge so it still stands out */
+[data-theme="dark"] .library-card.is-done:not(:hover):not(:active) {
+  box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * 0.7)) #d4ad68;
+}
+
+[data-theme="dark"] .library-card-done {
+  background: #d4ad68;
+  color: #1e1e1e;
+}
+
+/* =========================================================================
+   DARK LOOK — DotGrid
+   ========================================================================= */
+[data-theme="dark"] .dot-grid {
+  opacity: 1;
+  background-image: radial-gradient(circle, #1e1e1e 1px, transparent 1.2px);
+}
+
+/* =========================================================================
+   DARK LOOK — Progress: black panels, gold text
+   ========================================================================= */
+[data-theme="dark"] .progress-overall,
+[data-theme="dark"] .progress-topic,
+[data-theme="dark"] .progress-mode {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .progress-label,
+[data-theme="dark"] .progress-mode dd,
+[data-theme="dark"] .progress-empty {
+  color: #d4ad68;
+}
+
+/* =========================================================================
+   SHOP
+   dark  — black panel, gold text
+   light — inverted: white panel, purple text (turns green on hover)
+   ========================================================================= */
+[data-theme="dark"] .shop-card,
+[data-theme="dark"] .shop-owned {
+  background: #1e1e1e;
+  color: #d4ad68;
+}
+
+[data-theme="dark"] .shop-owned-empty {
+  color: #d4ad68;
+}
+
+[data-theme="dark"] .shop-owned li {
+  background: #303030;
+  color: #d4ad68;
+}
+
+[data-theme="dark"] .shop-buy {
+  color: #d4ad68;
+  box-shadow: inset 0 0 0 1.5px #d4ad68;
+}
+
+[data-theme="dark"] .shop-buy:not(:hover):not(:active) {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .shop-item:hover .shop-card,
+[data-theme="dark"] .shop-item:has(.shop-buy:active) .shop-card,
+[data-theme="dark"] .shop-buy:hover,
+[data-theme="dark"] .shop-buy:active {
+  color: #1e1e1e;
+}
+
+:root:not([data-theme="dark"]) .shop-card {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+:root:not([data-theme="dark"]) .shop-item:hover .shop-card,
+:root:not([data-theme="dark"]) .shop-item:has(.shop-buy:active) .shop-card {
+  background: var(--green);
+  color: #ffffff;
+}

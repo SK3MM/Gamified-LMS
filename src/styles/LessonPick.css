@@ -22,7 +22,7 @@
   padding: calc(var(--u) * 10) calc(var(--u) * 14);
 
   border-radius: calc(var(--u) * 3);
-  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunk) 100%);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
   text-align: center;
 }
@@ -33,7 +33,7 @@
   font-size: max(16px, calc(var(--u) * 7.5));
   font-weight: 400;
   letter-spacing: 0.05em;
-  color: #111;
+  color: var(--ink-page);
 }
 
 .pick-confirm p {
@@ -41,7 +41,7 @@
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 .pick-confirm ol {
@@ -58,18 +58,18 @@
   counter-increment: subject;
   padding: calc(var(--u) * 2.2) calc(var(--u) * 4);
   border-radius: calc(var(--u) * 2);
-  background: rgba(140, 110, 245, 0.16);
+  background: rgba(var(--accent-rgb), 0.16);
 
   font-size: max(11px, calc(var(--u) * 3.8));
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #111;
+  color: var(--ink-page);
   overflow-wrap: anywhere;
 }
 
 .pick-confirm li::before {
   content: counter(subject) ". ";
-  color: #8C6EF5;
+  color: var(--accent);
 }
 
 .pick-confirm-actions {
@@ -84,7 +84,7 @@
 
   border: none;
   border-radius: calc(var(--u) * 2);
-  background: #8C6EF5;
+  background: var(--accent);
   cursor: pointer;
 
   font-family: Impact, sans-serif;
@@ -96,11 +96,11 @@
 
 .pick-confirm-actions button:hover,
 .pick-confirm-actions button:active {
-  background: #75F56E;
+  background: var(--accent-strong);
 }
 
 .pick-confirm-actions .is-ghost {
   background: transparent;
-  border: 1.5px solid #8C6EF5;
-  color: #8C6EF5;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
 }

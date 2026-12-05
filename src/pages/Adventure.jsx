@@ -4,6 +4,7 @@ import { usePageTransition } from "../context/transitionContext";
 import Carousel from "../components/Carousel";
 import ReturnLink from "../components/ReturnLink";
 import StartButton from "../components/StartButton";
+import PotionPanel from "../components/PotionPanel";
 import "../styles/SubPage.css";
 import "../styles/Adventure.css";
 
@@ -37,6 +38,7 @@ export default function Adventure() {
                 className={`lesson-card ${isSelected ? "is-selected" : ""} ${topic.playable ? "" : "is-locked"}`}
                 aria-pressed={isSelected}
                 disabled={!topic.playable}
+                data-sfx="click"
                 onClick={() => setSelectedId(isSelected ? null : topic.id)}
               >
                 <span className="lesson-card-name">{topic.name.toUpperCase()}</span>
@@ -63,6 +65,7 @@ export default function Adventure() {
             ? "STUDY 1 CHAPTER OF A LESSON TO PLAY"
             : "SELECT A LESSON TO START ADVENTURE"}
       </p>
+      <PotionPanel />
       <StartButton
         disabled={!selected}
         onClick={() => transitionTo(`/play/adventure/start?topics=${selected.id}`)}

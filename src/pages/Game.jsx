@@ -1,33 +1,44 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useTopics } from "../lib/topics";
-import {
-  ENEMY,
-  QUIT_COUNTS_AS_LOSS,
-  neededCorrect,
-  resolveMode,
-} from "../lib/gameModes";
+import { ENEMY, QUIT_COUNTS_AS_LOSS, neededCorrect, resolveMode, } from "../lib/gameModes";
+import { ApiError } from "../lib/api";
 import { finishBattle, startBattle } from "../lib/battles";
+import { getProfile } from "../lib/session";
+import { clearArmed, readArmedPotions, reportPotion } from "../lib/potions";
+import { battleBackground } from "../lib/assets";
+import { DEFAULT_BATTLE_ART } from "../data/heroes";
+import { FREEZE_BONUS_SECONDS, SECOND_CHANCE_HP_RATE } from "../../shared/gameRules.js";
 import { getDailyTopicIds, markNightmareCleared } from "../lib/modes";
 import { useHero } from "../context/heroContext";
 import { useSound } from "../context/soundContext";
 import { usePageTransition } from "../context/transitionContext";
 import VolumeSlider from "../components/VolumeSlider";
 import GameEnd from "../components/GameEnd";
-import defaultBattleArt from "../assets/img/Battle/Character_battle2.png";
-import settingsIcon from "../assets/Settings-W.svg";
+import { getThemeIcons } from "../lib/themeIcons";
+import { useTheme } from "../context/themeContext";
 import "../styles/Game.css";
 
-// Optional battle scenery: drop an image named Battle_bg.(png|jpg|webp) into
-// src/assets/img/Battle/ and it is used automatically. Until then the scene
-// is drawn with CSS.
-const BACKGROUNDS = import.meta.glob("../assets/img/Battle/Battle_bg.*", {
-  eager: true,
-  import: "default",
-});
-const SCENE_ART = Object.values(BACKGROUNDS)[0] ?? null;
+// Battle scenery: src/assets/environment/bg/Battle_bg.*  (if there is none,
+// the scene is drawn with CSS).
+const SCENE_ART = battleBackground();
 
+const BANNER_MS = 1400; // how long "SECOND CHANCE!" shows
 const REVEAL_MS = 900; // how long the right / wrong answer shows before moving on
+
+// Starts the battle with the potions the player switched on. If the server says
+// one of them is no longer owned, the battle starts without potions.
+function startWithPotions(mode, lessonIds) {
+  const armed = mode.potions ? readArmedPotions() : [];
+  clearArmed(); // a switch lasts for one game
+
+  return startBattle(mode.id, lessonIds, armed).catch((error) => {
+    if (armed.length > 0 && error instanceof ApiError && error.code === "NO_POTION") {
+      return startBattle(mode.id, lessonIds, []);
+    }
+    throw error;
+  });
+}
 
 const sizeClass = (text) => (text.length > 120 ? "is-long" : text.length > 70 ? "is-medium" : "");
 
@@ -72,17 +83,33 @@ export default function Game() {
 // The battle
 // ---------------------------------------------------------------------------
 function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
+  const { mode: themeMode } = useTheme();
+  const icons = getThemeIcons(themeMode);
   const { transitionTo } = usePageTransition();
-  const { activeHero } = useHero();
-  const { volumes, setVolume } = useSound();
+  const { activeHero, setActiveHeroId } = useHero();
+  const { volumes, setVolume, playHero } = useSound();
+
+  // opened straight on the battle (a refresh): find the player's hero again
+  useEffect(() => {
+    if (activeHero) return undefined;
+    let ignore = false;
+    getProfile()
+      .then((profile) => {
+        if (!ignore && profile?.heroId) setActiveHeroId(profile.heroId);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, [activeHero, setActiveHeroId]);
 
   const leavePath = `/play/${sectionId}`;
 
   // the server picks the questions from the lessons' stored quiz banks while
   // the loading screen shows (the AI only writes them if they are missing)
   const [loader] = useState(() =>
-    startBattle(
-      mode.id,
+    startWithPotions(
+      mode,
       pickedLessons.map((lesson) => lesson.id)
     )
   );
@@ -93,11 +120,18 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
   const [questions, setQuestions] = useState([]);
   const [plan, setPlan] = useState({ total: 1, needed: 1 }); // questions in this battle / correct ones needed
   const [result, setResult] = useState(null); // "win" | "survived" | "lose"
-  const [view, setView] = useState({ index: 0, correct: 0, errors: 0, picked: null, locked: false, fx: null });
+  const [view, setView] = useState({
+    index: 0, correct: 0, errors: 0, picked: null, locked: false, fx: null, froze: false, wise: false,
+  });
+  // potions: what is active in this battle, and what the player carries in
+  const [active, setActive] = useState({ secondChance: false, doubleCoin: false });
+  const [bag, setBag] = useState({ "freeze-potion": 0, "wisdom-potion": 0 });
+  const [banner, setBanner] = useState("");
+  const secondChance = useRef({ armed: false, used: false });
   const [menuOpen, setMenuOpen] = useState(false);
   const [quitOpen, setQuitOpen] = useState(false);
 
-  // numbers the timers and handlers read while the screen is changing
+  // numbers the  stimers and handlers read while thecreen is changing
   const run = useRef({ index: 0, correct: 0, errors: 0, locked: false, total: 0, needed: 0, recorded: false });
   const barRef = useRef(null);
   const remaining = useRef(mode.seconds);
@@ -118,9 +152,18 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
   useEffect(() => {
     let ignore = false;
 
-    loader.then(({ battleId: id, questions: loaded }) => {
+    loader.then(({ battleId: id, questions: loaded, potions: armed = [], inventory = {} }) => {
       if (ignore) return;
       battleId.current = id;
+      secondChance.current = { armed: armed.includes("second-chance"), used: false };
+      setActive({
+        secondChance: armed.includes("second-chance"),
+        doubleCoin: armed.includes("double-coin-potion"),
+      });
+      setBag({
+        "freeze-potion": mode.potions ? inventory["freeze-potion"] ?? 0 : 0,
+        "wisdom-potion": mode.potions ? inventory["wisdom-potion"] ?? 0 : 0,
+      });
       if (loaded.length === 0) {
         setLoadMessage("THE LESSONS HAVE NO QUESTIONS YET.");
         setPhase("empty");
@@ -157,6 +200,7 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
 
     setResult(outcome);
     setPhase("ended");
+    playHero(activeHero, outcome === "survived" ? "survive" : outcome); // win / survive / lose
 
     // the server records the match and pays the gold, once per battle
     finishBattle(battleId.current, outcome);
@@ -174,14 +218,17 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
     if (right) r.correct += 1;
     else r.errors += 1;
 
-    setView({
+    playHero(activeHero, right ? "hit" : "takenHit"); // the hero hits / is hit
+
+    setView((current) => ({
+      ...current,
       index: r.index,
       correct: r.correct,
       errors: r.errors,
       picked: choice,
       locked: true,
       fx: right ? "hit-enemy" : "hit-hero",
-    });
+    }));
 
     stepTimer.current = setTimeout(step, REVEAL_MS);
   }
@@ -196,9 +243,24 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
     const r = run.current;
     let outcome = null;
 
-    if (r.correct >= r.needed) outcome = "win"; // the boss is down
-    else if (r.errors >= mode.maxErrors) outcome = "lose"; // the player is down
-    else if (r.index + 1 >= r.total) outcome = mode.survivable ? "survived" : "lose";
+    if (r.correct >= r.needed) {
+      outcome = "win"; // the boss is down
+    } else if (r.errors >= mode.maxErrors) {
+      // the player is down — SECOND CHANCE brings them back (once)
+      const chance = secondChance.current;
+      if (chance.armed && !chance.used) {
+        chance.used = true;
+        r.errors = mode.maxErrors - Math.max(1, Math.ceil(mode.maxErrors * SECOND_CHANCE_HP_RATE));
+        reportPotion(battleId.current, "second-chance");
+        setActive((current) => ({ ...current, secondChance: false }));
+        setBanner("SECOND CHANCE!");
+        setTimeout(() => setBanner(""), BANNER_MS);
+      } else {
+        outcome = "lose";
+      }
+    }
+
+    if (!outcome && r.index + 1 >= r.total) outcome = mode.survivable ? "survived" : "lose";
 
     if (outcome) {
       finish(outcome);
@@ -207,7 +269,9 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
 
     r.index += 1;
     r.locked = false;
-    setView({ index: r.index, correct: r.correct, errors: r.errors, picked: null, locked: false, fx: null });
+    setView({
+      index: r.index, correct: r.correct, errors: r.errors, picked: null, locked: false, fx: null, froze: false, wise: false,
+    });
   }
 
   useEffect(() => {
@@ -234,7 +298,7 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
       last = now;
 
       if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${Math.max(0, remaining.current / mode.seconds)})`;
+        barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, remaining.current / mode.seconds))})`;
       }
 
       if (remaining.current <= 0) {
@@ -247,6 +311,26 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [phase, view.index, view.locked, paused, mode.seconds]);
+
+  // ----- in-game potions (carried into the battle) -----
+  const canUsePotion = phase === "playing" && !view.locked && !paused;
+
+  // FREEZE POTION: slows the clock — more seconds on this question (once per question)
+  function drinkFreeze() {
+    if (!canUsePotion || view.froze || bag["freeze-potion"] < 1) return;
+    remaining.current += FREEZE_BONUS_SECONDS;
+    setBag((current) => ({ ...current, "freeze-potion": current["freeze-potion"] - 1 }));
+    setView((current) => ({ ...current, froze: true }));
+    reportPotion(battleId.current, "freeze-potion");
+  }
+
+  // WISDOM POTION: reveals the right answer of this question
+  function drinkWisdom() {
+    if (!canUsePotion || view.wise || bag["wisdom-potion"] < 1) return;
+    setBag((current) => ({ ...current, "wisdom-potion": current["wisdom-potion"] - 1 }));
+    setView((current) => ({ ...current, wise: true }));
+    reportPotion(battleId.current, "wisdom-potion");
+  }
 
   // ----- quit -----
   function handleQuit() {
@@ -266,10 +350,10 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
   const playerPercent = Math.max(0, ((mode.maxErrors - view.errors) / mode.maxErrors) * 100);
   const enemyPercent = Math.max(0, ((needed - view.correct) / needed) * 100);
 
-  const heroArt = activeHero?.battle ?? defaultBattleArt;
+  const heroArt = activeHero?.battle ?? DEFAULT_BATTLE_ART;
 
   function choiceClass(index) {
-    if (!view.locked) return "";
+    if (!view.locked) return view.wise && index === question?.answerIndex ? "is-hint" : "";
     if (index === question.answerIndex) return "is-correct";
     if (index === view.picked) return "is-wrong";
     return "is-dim";
@@ -299,7 +383,7 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <img src={settingsIcon} alt="" draggable="false" />
+          <img src={icons.settings} alt="" draggable="false" />
         </button>
 
         {menuOpen && (
@@ -324,6 +408,39 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
           </>
         )}
       </div>
+
+      {/* potions: active ones on top, the ones carried into the game below
+          (none in NIGHTMARE) */}
+      {mode.potions && phase === "playing" && (
+        <div className="game-potions">
+          {active.secondChance && <span className="game-potion-tag">SECOND CHANCE ON</span>}
+          {active.doubleCoin && <span className="game-potion-tag">DOUBLE COIN ON</span>}
+
+          <button
+            type="button"
+            className={`game-potion ${view.froze ? "is-used" : ""}`}
+            disabled={!canUsePotion || view.froze || bag["freeze-potion"] < 1}
+            onClick={drinkFreeze}
+            aria-label={`Freeze potion, ${bag["freeze-potion"]} left`}
+          >
+            <span>FREEZE</span>
+            <b>x{bag["freeze-potion"]}</b>
+          </button>
+
+          <button
+            type="button"
+            className={`game-potion ${view.wise ? "is-used" : ""}`}
+            disabled={!canUsePotion || view.wise || bag["wisdom-potion"] < 1}
+            onClick={drinkWisdom}
+            aria-label={`Wisdom potion, ${bag["wisdom-potion"]} left`}
+          >
+            <span>WISDOM</span>
+            <b>x{bag["wisdom-potion"]}</b>
+          </button>
+        </div>
+      )}
+
+      {banner && <div className="game-banner" role="status">{banner}</div>}
 
       {/* solid base behind the timer, the question and the answers */}
       <div className="game-base" aria-hidden="true" />

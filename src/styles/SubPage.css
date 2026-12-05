@@ -7,8 +7,8 @@
 .sub-page {
   --u: min(calc(100vw / 445), calc(100vh / 250));
   --u: min(calc(100vw / 445), calc(100dvh / 250));
-  --violet: #8C6EF5;
-  --green: #75F56E;
+  --violet: var(--accent);
+  --green: var(--accent-strong);
 
   position: relative;
   z-index: 2;

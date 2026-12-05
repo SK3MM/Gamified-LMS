@@ -5,18 +5,22 @@ import App from "./App";
 import HeroProvider from "./context/HeroProvider";
 import SoundProvider from "./context/SoundProvider";
 import TransitionProvider from "./context/TransitionProvider";
+import ThemeProvider from "./context/ThemeProvider";
 import "./index.css";
+import "./styles/Theme.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
-      <HeroProvider>
-        <SoundProvider>
-          <TransitionProvider>
-            <App />
-          </TransitionProvider>
-        </SoundProvider>
-      </HeroProvider>
+      <ThemeProvider>
+        <HeroProvider>
+          <SoundProvider>
+            <TransitionProvider>
+              <App />
+            </TransitionProvider>
+          </SoundProvider>
+        </HeroProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

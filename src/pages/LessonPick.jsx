@@ -11,6 +11,7 @@ import { usePageTransition } from "../context/transitionContext";
 import Carousel from "../components/Carousel";
 import ReturnLink from "../components/ReturnLink";
 import StartButton from "../components/StartButton";
+import PotionPanel from "../components/PotionPanel";
 import "../styles/SubPage.css";
 import "../styles/Adventure.css";
 import "../styles/LessonPick.css";
@@ -76,6 +77,7 @@ export default function LessonPick() {
               className={`lesson-card ${isSelected ? "is-selected" : ""} ${full ? "is-full" : ""} ${topic.playable ? "" : "is-locked"}`}
               aria-pressed={isSelected}
               disabled={!topic.playable}
+              data-sfx="click"
               onClick={() => toggle(topic.id)}
             >
               <span className="lesson-card-name">{topic.name.toUpperCase()}</span>
@@ -99,6 +101,7 @@ export default function LessonPick() {
           ? `${mode.label} READY`
           : `PICK ${need} LESSONS — ${selected.length}/${need} SELECTED`}
       </p>
+      <PotionPanel disabled={mode.id === "nightmare"} />
       <StartButton disabled={!complete} onClick={handleStart} />
 
       {confirming && (

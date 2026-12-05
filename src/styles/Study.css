@@ -9,7 +9,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 /* chapter card: same violet card as the Library, number on top */
@@ -28,7 +28,37 @@
 
 /* a chapter that is done keeps its card but is quieter */
 .library-card.chapter-card.is-done {
-  background: #8C6EF5;
+  background: var(--accent);
+}
+
+/* being written, or still locked behind the chapter before it */
+.library-card.chapter-card.is-pending {
+  background: var(--accent-soft);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.library-card.chapter-card.is-pending:hover,
+.library-card.chapter-card.is-pending:active {
+  background: var(--accent-soft);
+  transform: none;
+  box-shadow: none;
+}
+
+/* what the AI is doing, at the bottom of the Study page */
+.study-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 8);
+  transform: translateX(-50%);
+  width: min(90%, calc(var(--u) * 320));
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 3.4));
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-muted);
 }
 
 .library-card.chapter-card.is-done:hover,
@@ -43,7 +73,7 @@
   inset: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  background: #ffffff;
+  background: var(--surface-paper);
 }
 
 .chapter-sheet {
@@ -59,7 +89,7 @@
   font-size: max(9px, calc(var(--u) * 3));
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #8a8472;
+  color: var(--ink-faint);
 }
 
 .chapter-title {
@@ -68,7 +98,7 @@
   font-size: max(16px, calc(var(--u) * 8));
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: #8C6EF5;
+  color: var(--accent);
 }
 
 .chapter-text {
@@ -82,7 +112,7 @@
   margin: 0;
   font-size: max(13px, calc(var(--u) * 4.4));
   line-height: 1.55;
-  color: #222;
+  color: var(--ink-paper);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -93,7 +123,7 @@
   font-size: max(13px, calc(var(--u) * 5.5));
   font-weight: 400;
   letter-spacing: 0.06em;
-  color: #111;
+  color: var(--ink-panel);
 }
 
 .chapter-points {
@@ -105,7 +135,7 @@
 }
 
 .chapter-points li::marker {
-  color: #8C6EF5;
+  color: var(--accent);
 }
 
 /* the pen: a blinking bar at the end of what is being written */
@@ -115,12 +145,20 @@
   height: 1.1em;
   margin-left: 2px;
   vertical-align: text-bottom;
-  background: #8C6EF5;
+  background: var(--accent);
   animation: chapter-blink 0.8s steps(1) infinite;
 }
 
 @keyframes chapter-blink {
   50% { opacity: 0; }
+}
+
+.chapter-wait {
+  margin: 0 0 calc(var(--u) * 5);
+  font-size: max(13px, calc(var(--u) * 4.4));
+  line-height: 1.55;
+  color: var(--ink-paper);
+  overflow-wrap: anywhere;
 }
 
 .chapter-skip {
@@ -129,7 +167,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
-  color: #aaa59a;
+  color: var(--ink-faint);
 }
 
 .chapter-problem {
@@ -146,7 +184,7 @@
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #a52d3b;
+  color: var(--danger);
 }
 
 /* FINISHED, at the bottom of the chapter */
@@ -154,7 +192,7 @@
   display: block;
   width: min(100%, calc(var(--u) * 80));
   min-height: 44px;
-  margin: calc(var(--u) * 8) auto 0;
+  margin: calc(var(--u) * 8) 0 0 auto; /* the right side */
   padding: calc(var(--u) * 3.5) calc(var(--u) * 6);
 
   border: none;
@@ -193,6 +231,12 @@
   font-size: max(11px, calc(var(--u) * 3.8));
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #514a3d;
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
+}
+
+/* ---------- dark look: key points are bold gold ---------- */
+[data-theme="dark"] .chapter-points li {
+  color: #d4ad68;
+  font-weight: 800;
 }

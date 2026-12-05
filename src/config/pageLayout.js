@@ -30,6 +30,8 @@ export const BACKGROUNDS = {
     text: "UNFORM",
     rows: 10,
     tilt: -25,
+    backgroundColor: "#f2f0e8",
+    darkBackgroundColor: "#303030",
   },
 
   // Character selection — 2 straight rows moving in opposite directions.
@@ -42,6 +44,7 @@ export const BACKGROUNDS = {
     gap: "0px",
     duration: 150,
     backgroundColor: "#f1eee6",
+    darkBackgroundColor: "#303030",
     // Each hero's title takes the hero's own colour (ROUGE = red).
     textColor: ({ hero }) => (hero?.color ? tint(hero.color) : undefined),
   },
@@ -53,6 +56,7 @@ export const BACKGROUNDS = {
     rows: 0,
     tilt: 0,
     backgroundColor: "#deddd8",
+    darkBackgroundColor: "#303030",
   },
 
   Library: {
@@ -63,6 +67,7 @@ export const BACKGROUNDS = {
     gap: "0px",
     duration: 1000,
     backgroundColor: "#f1eee6",
+    darkBackgroundColor: "#303030",
   },
 
   Shop:{
@@ -73,6 +78,7 @@ export const BACKGROUNDS = {
     gap: "0px",
     duration: 1000,
     backgroundColor: "#f1eee6",
+    darkBackgroundColor: "#303030",
   },
 
   Progress:{
@@ -83,6 +89,7 @@ export const BACKGROUNDS = {
     gap: "0px",
     duration: 1000,
     backgroundColor: "#f1eee6",
+    darkBackgroundColor: "#303030",
   },
 
   Play:{
@@ -93,9 +100,9 @@ export const BACKGROUNDS = {
     gap: "0px",
     duration: 1000,
     backgroundColor: "#f1eee6",
+    darkBackgroundColor: "#303030",
   },
-  
-  // Home — tilted text again, but showing the player's username.
+ 
   home: {
     text: ({ username }) => (username ? username.toUpperCase() : "UNFORM"),
     rows: 7,
@@ -103,6 +110,7 @@ export const BACKGROUNDS = {
     fontSize: "clamp(160px, 26vw, 380px)",
     duration: 250,
     backgroundColor: "#d8d7d2",
+    darkBackgroundColor: "#303030",
   },
 };
 
@@ -141,10 +149,15 @@ export function resolveBackground(preset, context = {}) {
   const spec = typeof preset === "string" ? BACKGROUNDS[preset] : preset;
   if (!spec) return null;
 
-  const { text, textColor, ...rest } = spec;
+  const { text, textColor, darkBackgroundColor, ...rest } = spec;
 
   return {
     ...rest,
+    // the dark look uses the blueprint's GREY (BG) behind every page
+    backgroundColor:
+      context.theme === "dark"
+        ? darkBackgroundColor ?? "#303030"
+        : rest.backgroundColor,
     text: typeof text === "function" ? text(context) : text,
     textColor: typeof textColor === "function" ? textColor(context) : textColor,
   };

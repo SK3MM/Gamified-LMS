@@ -1,0 +1,144 @@
+/* Potion panel: bottom-left of the Play screens. Reference frame 445 x 250. */
+.potion-panel {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * 12.5);
+  bottom: calc(var(--u) * 7);
+  width: calc(var(--u) * 118);
+  max-height: calc(var(--u) * 78);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 4) calc(var(--u) * 5);
+  overflow-y: auto;
+
+  border-radius: calc(var(--u) * 3);
+  background: var(--surface-paper);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.potion-panel h2 {
+  margin: 0 0 calc(var(--u) * 3);
+  font-family: Impact, sans-serif;
+  font-size: max(11px, calc(var(--u) * 5));
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.potion-note {
+  margin: 0;
+  font-size: max(8px, calc(var(--u) * 3));
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.potion-panel ul {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.potion-panel li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 2.5);
+  border-radius: calc(var(--u) * 2);
+  background: rgba(var(--accent-rgb), 0.14);
+  transition: background 0.2s ease;
+}
+
+.potion-panel li.is-on {
+  background: rgba(var(--accent-strong-rgb), 0.3);
+}
+
+.potion-name {
+  min-width: 0;
+  font-size: max(7px, calc(var(--u) * 2.7));
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--ink-page);
+  overflow-wrap: anywhere;
+}
+
+.potion-name b {
+  margin-left: 0.4em;
+  color: var(--accent);
+}
+
+.potion-toggle {
+  flex: none;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.6);
+  border: none;
+  border-radius: calc(var(--u) * 1.5);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-size: max(7px, calc(var(--u) * 2.6));
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transition: background 0.2s ease;
+}
+
+.potion-toggle[aria-pressed="true"],
+.potion-toggle:hover {
+  background: var(--accent-strong);
+}
+
+.potion-tag {
+  flex: none;
+  font-size: max(6px, calc(var(--u) * 2.3));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.potion-panel.is-disabled {
+  opacity: 0.85;
+}
+
+/* black panel, gold text in the dark look */
+[data-theme="dark"] .potion-panel {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .potion-panel li {
+  background: #303030;
+}
+
+[data-theme="dark"] .potion-panel li.is-on {
+  background: rgba(var(--accent-strong-rgb), 0.3);
+}
+
+[data-theme="dark"] .potion-toggle {
+  color: #1e1e1e;
+}
+
+/* the low, wide version for the mode screens (Play, Emperor) */
+.potion-panel.is-strip {
+  bottom: calc(var(--u) * 5);
+  width: auto;
+  max-width: calc(var(--u) * 330);
+  max-height: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 4);
+}
+
+.potion-panel.is-strip h2 {
+  margin: 0;
+  font-size: max(9px, calc(var(--u) * 4));
+}
+
+.potion-panel.is-strip ul {
+  flex-direction: row;
+  flex-wrap: wrap;
+}

@@ -1,5 +1,5 @@
-import homeDefault from "../assets/home-default.svg"; // violet (resting)
-import homeHover from "../assets/home-hover.svg"; // green (hover / pressed)
+import { getThemeIcons } from "../lib/themeIcons";
+import { useTheme } from "../context/themeContext";
 
 // The end of a battle (see the blueprint): the scene dims, two slanted bars
 // slide in from the sides and overlap (left bar low, right bar high), the
@@ -8,6 +8,9 @@ import homeHover from "../assets/home-hover.svg"; // green (hover / pressed)
 const TITLES = { win: "VICTORY", survived: "SURVIVED", lose: "DEFEAT" };
 
 export default function GameEnd({ result, onHome }) {
+  const { mode } = useTheme();
+  const icons = getThemeIcons(mode);
+
   return (
     <div className={`game-end is-${result}`} role="dialog" aria-modal="true" aria-label={TITLES[result]}>
       <div className="game-end-dim" />
@@ -16,9 +19,9 @@ export default function GameEnd({ result, onHome }) {
       <i className="game-end-bar is-right" />
       <span className="game-end-title">{TITLES[result]}</span>
 
-      <button type="button" className="game-end-home" onClick={onHome} aria-label="Home">
-        <img className="home-violet" src={homeDefault} alt="" draggable="false" />
-        <img className="home-green" src={homeHover} alt="" draggable="false" />
+      <button type="button" className="game-end-home" data-sfx="click" onClick={onHome} aria-label="Home">
+        <img className="home-violet" src={icons.home} alt="" draggable="false" />
+        <img className="home-green" src={icons.homeHover} alt="" draggable="false" />
       </button>
     </div>
   );

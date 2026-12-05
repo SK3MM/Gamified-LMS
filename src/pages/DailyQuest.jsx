@@ -4,6 +4,7 @@ import { getDailyTopicIds } from "../lib/modes";
 import { usePageTransition } from "../context/transitionContext";
 import ReturnLink from "../components/ReturnLink";
 import StartButton from "../components/StartButton";
+import PotionPanel from "../components/PotionPanel";
 import "../styles/SubPage.css";
 import "../styles/Adventure.css";
 
@@ -41,6 +42,7 @@ export default function DailyQuest() {
         ))}
       </div>
 
+      <PotionPanel />
       <StartButton
         disabled={todays.length === 0}
         onClick={() =>

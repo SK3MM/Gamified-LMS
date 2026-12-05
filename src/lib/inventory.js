@@ -5,7 +5,7 @@
 // like topics. The shop's side panel reads it, and the shop (BUY) / battles
 // will use addPotion / usePotion once those are switched on.
 //
-//   { "freeze-potion": 2, "xp-potion": 1 }      item id -> how many
+//   { "freeze-potion": 2, "wisdom-potion": 1 }      item id -> how many
 // ---------------------------------------------------------------------------
 
 const key = (userId) => `unform:potions:${userId}`;
@@ -43,7 +43,7 @@ export function addPotion(userId, itemId, count = 1) {
 }
 
 // Uses one potion in a battle. Returns true when the player had one.
-export function usePotion(userId, itemId) {
+export function consumePotion(userId, itemId) {
   const potions = readPotions(userId);
   if (!potions[itemId]) return false;
 

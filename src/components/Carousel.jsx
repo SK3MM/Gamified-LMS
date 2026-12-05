@@ -1,4 +1,4 @@
-import { Children, useRef } from "react";
+import { Children, useEffect, useRef } from "react";
 import "../styles/Carousel.css";
 
 // Moving the mouse further than this (px) counts as a drag, not a click.
@@ -59,12 +59,41 @@ export default function Carousel({ children, className = "", label }) {
     }
   }
 
-  // The mouse wheel slides the cards sideways too.
-  function handleWheel(event) {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      slider.current.scrollLeft += event.deltaY;
+  // The mouse wheel moves the cards sideways: one card per wheel notch.
+  // (A native listener, so the page itself does not scroll at the same time;
+  // a sideways trackpad swipe is left to the browser.)
+  useEffect(() => {
+    const el = slider.current;
+    if (!el) return undefined;
+
+    let lastNotch = 0;
+    let target = 0;
+
+    function handleWheel(event) {
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (el.scrollWidth <= el.clientWidth) return;
+      event.preventDefault();
+
+      const now = performance.now();
+      if (now - lastNotch < 110) return; // one step per notch, not per pixel
+
+      const slides = el.querySelectorAll(".carousel-slide");
+      if (slides.length === 0) return;
+      const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : slides[0].offsetWidth;
+      if (!(step > 0)) return;
+
+      // while a step is still sliding, build on its target
+      const current = now - lastNotch > 400 ? Math.round(el.scrollLeft / step) : target;
+      const last = Math.max(0, Math.round((el.scrollWidth - el.clientWidth) / step));
+      target = Math.min(last, Math.max(0, current + Math.sign(event.deltaY)));
+      lastNotch = now;
+
+      el.scrollTo({ left: target * step, behavior: "smooth" });
     }
-  }
+
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, []);
 
   function handleKeyDown(event) {
     const step = slider.current.clientWidth * 0.6;
@@ -84,7 +113,6 @@ export default function Carousel({ children, className = "", label }) {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onClickCapture={handleClickCapture}
-      onWheel={handleWheel}
       onKeyDown={handleKeyDown}
     >
       <div className="carousel-track">

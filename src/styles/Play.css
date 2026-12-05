@@ -42,7 +42,7 @@
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #111;
+  color: var(--ink-page);
 }
 
 /* Hover: the hovered card pops and turns green, every other card goes darker */

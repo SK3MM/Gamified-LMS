@@ -75,6 +75,7 @@ export const toProfile = (user) => ({
   gold: user.gold ?? 0,
   educationLevel: user.educationLevel,
   onboardingCompleted: Boolean(user.onboardingCompleted),
+  potions: user.potions ?? {},
 });
 
 // ---------- routes ----------
@@ -141,7 +142,13 @@ export default function authRoutes(route) {
 
     clearRate(limitKey);
     const cookie = await startSession(req, user._id);
-    return { body: { profile: toProfile(user) }, headers: { "Set-Cookie": cookie } };
+
+    // the character greets a player who has been away for 24 hours or more
+    const previous = user.lastLoginAt ? new Date(user.lastLoginAt).getTime() : 0;
+    const welcomeBack = Date.now() - previous >= DAY_MS;
+    await col("users").updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+
+    return { body: { profile: { ...toProfile(user), welcomeBack } }, headers: { "Set-Cookie": cookie } };
   });
 
   route("POST", "/api/auth/logout", { maxBytes: 1000 }, async ({ req }) => {

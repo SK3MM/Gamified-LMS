@@ -29,7 +29,7 @@
   font-weight: 900;
   line-height: 0.88;
   letter-spacing: 0.02em;
-  color: #8C6EF5;
+  color: var(--accent);
   pointer-events: none;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .character-icon.selected {
-  border-color: #8C6EF5;
+  border-color: var(--accent);
 }
 
 /* Quote + character: hidden until a pick, then slide in from the left.
@@ -126,7 +126,7 @@
   box-sizing: border-box;
   padding: calc(var(--u) * 5) calc(var(--u) * 6);
 
-  background: #8C6EF5;
+  background: var(--accent);
   border-radius: calc(var(--u) * 3);
 
   animation: characterSlideIn 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s both;
@@ -220,5 +220,5 @@
   text-align: right;
   font-size: 12px;
   font-weight: bold;
-  color: #a52d3b;
+  color: var(--danger);
 }

@@ -42,14 +42,14 @@
 .library-card.is-add:hover,
 .library-card.is-add:active {
   border-color: var(--green);
-  background: rgba(117, 245, 110, 0.15);
+  background: rgba(var(--accent-strong-rgb), 0.15);
   color: var(--green);
 }
 
 /* the empty "+" card */
 .library-card.is-add {
   border: max(1.5px, calc(var(--u) * 0.7)) solid var(--violet);
-  background: rgba(140, 110, 245, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
 
   font-family: Arial, sans-serif;
   font-size: calc(var(--u) * 26);
@@ -82,7 +82,7 @@
   font-size: max(8px, calc(var(--u) * 3));
   font-weight: 900;
   letter-spacing: 0.08em;
-  color: #8C6EF5;
+  color: var(--accent);
 }
 
 .library-card-name {
@@ -91,7 +91,7 @@
   font-weight: 900;
   letter-spacing: 0.04em;
   text-align: center;
-  color: #111;
+  color: var(--ink-page);
   overflow-wrap: anywhere;
 }
 
@@ -116,7 +116,7 @@
   padding: max(calc(var(--u) * 22), 40px) calc(var(--u) * 16) calc(var(--u) * 14);
 
   border-radius: calc(var(--u) * 3);
-  background: linear-gradient(180deg, #e4e3df 0%, #cfcfcb 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunk) 100%);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
 }
 
@@ -151,7 +151,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 .topic-modal button:not(.topic-modal-close),
@@ -174,7 +174,7 @@
 
 .topic-modal button:not(.topic-modal-close):hover,
 .topic-modal button:not(.topic-modal-close):active {
-  background: #75F56E;
+  background: var(--accent-strong);
 }
 
 .topic-modal button:disabled {
@@ -194,7 +194,7 @@
   font-size: max(15px, calc(var(--u) * 7));
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: #111;
+  color: var(--ink-page);
 }
 
 .topic-modal-form input[type="text"],
@@ -205,12 +205,12 @@
 
   border: 1px solid rgba(0, 0, 0, 0.25);
   border-radius: calc(var(--u) * 2);
-  background: #f4f3ef;
+  background: var(--surface-soft);
   resize: none;
 
   font-family: Arial, sans-serif;
   font-size: max(12px, calc(var(--u) * 4));
-  color: #222;
+  color: var(--ink-page);
 }
 
 .topic-modal-form input:focus,
@@ -220,7 +220,7 @@
 }
 
 .topic-modal .topic-modal-file {
-  background: #f4f3ef;
+  background: var(--surface-soft);
   border: 1.5px dashed var(--violet);
   font-family: Arial, sans-serif;
   font-size: max(11px, calc(var(--u) * 3.6));
@@ -239,7 +239,7 @@
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #a52d3b;
+  color: var(--danger);
 }
 
 .topic-modal-actions {
@@ -254,7 +254,7 @@
 }
 
 .topic-modal .topic-modal-actions .is-ghost:hover {
-  background: rgba(140, 110, 245, 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
 }
 
 /* ---------- Trash (upper right) + delete pop-up ---------- */
@@ -271,7 +271,7 @@
 
   border: none;
   background: transparent;
-  color: #111;
+  color: var(--ink-page);
   cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -283,7 +283,7 @@
 
 .library-trash:hover,
 .library-trash:active {
-  color: #75F56E;
+  color: var(--accent-strong);
   transform: scale(1.08);
 }
 
@@ -293,7 +293,7 @@
   font-size: max(15px, calc(var(--u) * 7));
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: #111;
+  color: var(--ink-page);
 }
 
 .delete-modal-empty {
@@ -301,7 +301,7 @@
   font-size: max(11px, calc(var(--u) * 3.8));
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #6b665b;
+  color: var(--ink-muted);
 }
 
 .delete-modal-list {
@@ -313,28 +313,28 @@
   list-style: none;
 }
 
-/* each lesson: [ TITLE OF LESSON ] over [ REMOVE ] */
+/* each lesson is ONE panel:  |SUBJECT NAME|
+                              |[ DELETE ]|   (the button is part of the panel) */
 .delete-modal-list li {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 2);
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 0, 0, 0.25);
+  border-radius: calc(var(--u) * 2);
+  background: var(--surface-soft);
 }
 
 .delete-modal-name {
   display: block;
   box-sizing: border-box;
   padding: calc(var(--u) * 3) calc(var(--u) * 4);
-
-  border: 1.5px solid rgba(0, 0, 0, 0.25);
-  border-radius: calc(var(--u) * 2);
-  background: #f4f3ef;
   text-align: center;
 
   min-width: 0;
   font-size: max(11px, calc(var(--u) * 3.8));
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #111;
+  color: var(--ink-page);
   overflow-wrap: anywhere;
 }
 
@@ -342,6 +342,7 @@
   width: 100%;
   padding: calc(var(--u) * 3) calc(var(--u) * 4);
   min-height: 34px;
+  border-radius: 0;
 }
 
 .delete-modal-confirm {
@@ -350,10 +351,11 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #a52d3b;
+  color: var(--danger);
 }
 
 .topic-modal .delete-modal-confirm button {
@@ -375,5 +377,5 @@
   font-size: max(10px, calc(var(--u) * 3.2));
   font-weight: 600;
   line-height: 1.4;
-  color: #6b665b;
+  color: var(--ink-muted);
 }

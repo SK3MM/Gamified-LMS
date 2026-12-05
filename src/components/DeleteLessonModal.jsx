@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import returnIcon from "../assets/return-B.svg";
+import { getThemeIcons } from "../lib/themeIcons";
+import { useTheme } from "../context/themeContext";
 
 // Pop-up opened by the trash icon in the Library. Pick a lesson, confirm,
 // and it is deleted (chapters, progress and match stats included).
 export default function DeleteLessonModal({ topics, onDelete, onClose }) {
+  const { mode } = useTheme();
+  const icons = getThemeIcons(mode);
   const [confirmId, setConfirmId] = useState(null);
 
   // Escape closes the pop-up
@@ -24,7 +27,7 @@ export default function DeleteLessonModal({ topics, onDelete, onClose }) {
     >
       <div className="topic-modal delete-modal" role="dialog" aria-modal="true" aria-label="Delete a lesson">
         <button type="button" className="topic-modal-close" aria-label="Close" onClick={onClose}>
-          <img src={returnIcon} alt="Return" draggable="false" />
+          <img src={icons.return} alt="Return" draggable="false" />
         </button>
 
         <h2 className="delete-modal-title">DELETE A LESSON</h2>
@@ -42,16 +45,16 @@ export default function DeleteLessonModal({ topics, onDelete, onClose }) {
                   <button
                     type="button"
                     className="delete-modal-remove"
-                    aria-label={`Remove ${topic.name}`}
+                    aria-label={`Delete ${topic.name}`}
                     onClick={() => setConfirmId(topic.id)}
                   >
-                    REMOVE
+                    [ DELETE ]
                   </button>
                 )}
 
                 {asking && (
                   <span className="delete-modal-confirm">
-                    <span>REMOVE THIS LESSON?</span>
+                    <span>DELETE THIS LESSON?</span>
                     <button
                       type="button"
                       onClick={() => {
