@@ -37,9 +37,9 @@
     animation: rotatePrompt 2.4s ease-in-out infinite;
   }
 
-  /* nothing behind the notice should scroll */
-  html,
-  body {
+  /* nothing behind the notice should scroll (only while it is on screen) */
+  html:has(.rotate-notice),
+  body:has(.rotate-notice) {
     overflow: hidden;
     height: 100%;
   }

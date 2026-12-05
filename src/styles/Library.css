@@ -105,6 +105,7 @@
   padding: 12px;
   box-sizing: border-box;
   background: rgba(20, 20, 24, 0.45);
+  animation: softBackdrop 0.28s ease both;
 }
 
 .topic-modal {
@@ -116,8 +117,13 @@
   padding: max(calc(var(--u) * 22), 40px) calc(var(--u) * 16) calc(var(--u) * 14);
 
   border-radius: calc(var(--u) * 3);
+<<<<<<< HEAD
+  background: var(--surface-raised); /* flat: no gradient overlay */
+=======
   background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunk) 100%);
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  animation: softOpen 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .topic-modal-close {
@@ -352,6 +358,10 @@
   justify-content: center;
   gap: calc(var(--u) * 2);
   padding: calc(var(--u) * 2) calc(var(--u) * 3);
+<<<<<<< HEAD
+  animation: softOpen 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; /* the confirmation */
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   font-size: max(10px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -378,4 +388,45 @@
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink-muted);
+<<<<<<< HEAD
+}
+
+/* ---------- soft effect when a panel (add lesson / delete) or its
+   confirmation opens ---------- */
+@keyframes softBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes softOpen {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 3)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* the steps inside the add panel (choose -> create / upload) fade in too */
+.topic-modal-choices,
+.topic-modal-form {
+  animation: softOpen 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-modal-backdrop,
+  .topic-modal,
+  .topic-modal-choices,
+  .topic-modal-form,
+  .delete-modal-confirm {
+    animation: none;
+  }
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 }

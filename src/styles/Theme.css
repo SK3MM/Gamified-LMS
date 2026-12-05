@@ -166,6 +166,51 @@ body,
 
 
 /* =========================================================================
+<<<<<<< HEAD
+   TEXT BOXES (login, username, the library's add-a-lesson box)
+   light — white box, purple text
+   dark  — #303030 box, gold text
+   ========================================================================= */
+:root:not([data-theme="dark"]) .login-form input,
+:root:not([data-theme="dark"]) .login-form input:focus,
+:root:not([data-theme="dark"]) .username-card input,
+:root:not([data-theme="dark"]) .username-card input:focus,
+:root:not([data-theme="dark"]) .topic-modal-form input[type="text"],
+:root:not([data-theme="dark"]) .topic-modal-form textarea {
+  background: #ffffff;
+  color: var(--accent);
+  caret-color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+
+:root:not([data-theme="dark"]) .login-form input::placeholder,
+:root:not([data-theme="dark"]) .username-card input::placeholder,
+:root:not([data-theme="dark"]) .topic-modal-form input::placeholder,
+:root:not([data-theme="dark"]) .topic-modal-form textarea::placeholder {
+  color: var(--accent);
+  opacity: 0.55;
+}
+
+/* the browser's autofill paints its own colour: keep ours */
+:root:not([data-theme="dark"]) .login-form input:-webkit-autofill,
+:root:not([data-theme="dark"]) .username-card input:-webkit-autofill,
+:root:not([data-theme="dark"]) .topic-modal-form input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px #ffffff inset;
+  -webkit-text-fill-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+:root:not([data-theme="dark"]) .login-form .password-toggle {
+  color: var(--accent);
+}
+
+[data-theme="dark"] .login-form input,
+[data-theme="dark"] .login-form input:focus,
+[data-theme="dark"] .username-card input,
+[data-theme="dark"] .username-card input:focus,
+[data-theme="dark"] .topic-modal-form input[type="text"],
+[data-theme="dark"] .topic-modal-form textarea {
+=======
    TEXT BOXES — fixed #303030 with gold text, in both looks
    (login, username, the library's add-a-lesson box)
    ========================================================================= */
@@ -175,30 +220,48 @@ body,
 .username-card input:focus,
 .topic-modal-form input[type="text"],
 .topic-modal-form textarea {
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   background: #303030;
   color: #d4ad68;
   caret-color: #d4ad68;
   border-color: #303030;
 }
 
+<<<<<<< HEAD
+[data-theme="dark"] .login-form input::placeholder,
+[data-theme="dark"] .username-card input::placeholder,
+[data-theme="dark"] .topic-modal-form input::placeholder,
+[data-theme="dark"] .topic-modal-form textarea::placeholder {
+=======
 .login-form input::placeholder,
 .username-card input::placeholder,
 .topic-modal-form input::placeholder,
 .topic-modal-form textarea::placeholder {
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   color: #d4ad68;
   opacity: 0.55;
 }
 
+<<<<<<< HEAD
+[data-theme="dark"] .login-form input:-webkit-autofill,
+[data-theme="dark"] .username-card input:-webkit-autofill,
+[data-theme="dark"] .topic-modal-form input:-webkit-autofill {
+=======
 /* the browser's autofill paints its own colour: keep ours */
 .login-form input:-webkit-autofill,
 .username-card input:-webkit-autofill,
 .topic-modal-form input:-webkit-autofill {
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   -webkit-box-shadow: 0 0 0 100px #303030 inset;
   -webkit-text-fill-color: #d4ad68;
   caret-color: #d4ad68;
 }
 
+<<<<<<< HEAD
+[data-theme="dark"] .login-form .password-toggle {
+=======
 .login-form .password-toggle {
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   color: #d4ad68;
 }
 
@@ -206,6 +269,20 @@ body,
    DARK LOOK — cards are black (#1E1E1E): text outside = gold, inside = white
    (a card still turns green when hovered / pressed / selected)
    ========================================================================= */
+<<<<<<< HEAD
+[data-theme="dark"] .library-card:not(.is-add):not(:hover):not(:active),
+[data-theme="dark"] .lesson-card:not(:hover):not(:active):not(.is-selected),
+[data-theme="dark"] .play-card:not(:hover):not(:active):not(.is-pressed) {
+  background: #1e1e1e;
+  color: #fff;
+}
+
+/* the "+" card: like the light look — a low-opacity wash of the accent (gold) */
+[data-theme="dark"] .library-card.is-add:not(:hover):not(:active) {
+  background: rgba(212, 173, 104, 0.12);
+  border-color: #d4ad68;
+  color: #d4ad68;
+=======
 [data-theme="dark"] .library-card:not(:hover):not(:active),
 [data-theme="dark"] .lesson-card:not(:hover):not(:active):not(.is-selected),
 [data-theme="dark"] .play-card:not(:hover):not(:active):not(.is-pressed) {
@@ -215,6 +292,7 @@ body,
 
 [data-theme="dark"] .library-card.is-add:not(:hover):not(:active) {
   border-color: #d4ad68;
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 }
 
 /* a finished lesson / chapter keeps a gold edge so it still stands out */

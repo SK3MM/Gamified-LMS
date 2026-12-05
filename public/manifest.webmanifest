@@ -6,7 +6,11 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone"],
+<<<<<<< HEAD
+  "orientation": "any",
+=======
   "orientation": "landscape",
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   "background_color": "#303030",
   "theme_color": "#303030",
   "icons": [

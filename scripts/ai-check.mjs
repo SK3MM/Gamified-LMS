@@ -11,11 +11,18 @@ if (!key) {
   process.exit(1);
 }
 
+<<<<<<< HEAD
+import { modelChain } from "../server/ai.js";
+
+// every model the server can use, in the order it tries them
+const models = modelChain();
+=======
 const models = [
   ...new Set(
     [process.env.GEMINI_MODEL, process.env.GEMINI_FALLBACK_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest"].filter(Boolean)
   ),
 ];
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
 console.log(`\nKey: ${key.slice(0, 3)}... (${key.length} characters)`);
 
@@ -29,7 +36,11 @@ for (const model of models) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: 'Reply with only this JSON: {"ok": true}' }] }],
+<<<<<<< HEAD
+          generationConfig: /^gemma/i.test(model) ? {} : { responseMimeType: "application/json" },
+=======
           generationConfig: { responseMimeType: "application/json" },
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
         }),
         signal: AbortSignal.timeout(30_000),
       }

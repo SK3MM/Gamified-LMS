@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useTopics } from "../lib/topics";
+<<<<<<< HEAD
+import {
+  pickEnemy,
+  QUIT_COUNTS_AS_LOSS,
+  neededCorrect,
+  resolveMode,
+} from "../lib/gameModes";
+=======
 import { ENEMY, QUIT_COUNTS_AS_LOSS, neededCorrect, resolveMode, } from "../lib/gameModes";
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 import { ApiError } from "../lib/api";
 import { finishBattle, startBattle } from "../lib/battles";
 import { getProfile } from "../lib/session";
 import { clearArmed, readArmedPotions, reportPotion } from "../lib/potions";
+<<<<<<< HEAD
+import { randomBattleBackground } from "../lib/assets";
+=======
 import { battleBackground } from "../lib/assets";
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 import { DEFAULT_BATTLE_ART } from "../data/heroes";
 import { FREEZE_BONUS_SECONDS, SECOND_CHANCE_HP_RATE } from "../../shared/gameRules.js";
 import { getDailyTopicIds, markNightmareCleared } from "../lib/modes";
@@ -19,9 +32,14 @@ import { getThemeIcons } from "../lib/themeIcons";
 import { useTheme } from "../context/themeContext";
 import "../styles/Game.css";
 
+<<<<<<< HEAD
+// Battle scenery: a random picture from src/assets/environment/bg/ for each
+// battle (if the folder is empty, the scene is drawn with CSS).
+=======
 // Battle scenery: src/assets/environment/bg/Battle_bg.*  (if there is none,
 // the scene is drawn with CSS).
 const SCENE_ART = battleBackground();
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
 const BANNER_MS = 1400; // how long "SECOND CHANCE!" shows
 const REVEAL_MS = 900; // how long the right / wrong answer shows before moving on
@@ -87,7 +105,14 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
   const icons = getThemeIcons(themeMode);
   const { transitionTo } = usePageTransition();
   const { activeHero, setActiveHeroId } = useHero();
+<<<<<<< HEAD
+  // this battle's random enemy and background
+  const [enemy] = useState(pickEnemy);
+  const [sceneArt] = useState(randomBattleBackground);
+  const { volumes, setVolume, playHero, playClip } = useSound();
+=======
   const { volumes, setVolume, playHero } = useSound();
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
   // opened straight on the battle (a refresh): find the player's hero again
   useEffect(() => {
@@ -218,7 +243,20 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
     if (right) r.correct += 1;
     else r.errors += 1;
 
+<<<<<<< HEAD
+    // right answer: the hero hits (weapon sound + voice) and the enemy is hit;
+    // wrong answer: the enemy hits and the hero is hit
+    if (right) {
+      playClip(activeHero?.sounds?.weapon, "sfx");
+      playHero(activeHero, "hit");
+      playClip(enemy.sounds.takenHit, "character");
+    } else {
+      playClip(enemy.sounds.hit, "character");
+      playHero(activeHero, "takenHit");
+    }
+=======
     playHero(activeHero, right ? "hit" : "takenHit"); // the hero hits / is hit
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
     setView((current) => ({
       ...current,
@@ -362,14 +400,14 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
   return (
     <section
       className={`game ${paused ? "is-paused" : ""} ${view.fx ? `fx-${view.fx}` : ""}`}
-      style={SCENE_ART ? { "--scene-art": `url(${SCENE_ART})` } : undefined}
+      style={sceneArt ? { "--scene-art": `url(${sceneArt})` } : undefined}
     >
       {/* scene: backdrop, hero on the left, the (bigger) enemy on the right */}
-      <div className={`game-scene ${SCENE_ART ? "has-art" : ""}`}>
+      <div className={`game-scene ${sceneArt ? "has-art" : ""}`}>
         <div className="game-backdrop" />
         <div className="game-stage">
           <img className="game-hero" src={heroArt} alt="" draggable="false" />
-          <img className="game-enemy" src={ENEMY.image} alt={ENEMY.name} draggable="false" />
+          <img className="game-enemy" src={enemy.image} alt={enemy.name} draggable="false" />
         </div>
         <div className="game-flash" />
       </div>
@@ -447,7 +485,7 @@ function Battle({ mode, sectionId, lessons: pickedLessons, userId }) {
 
       {/* top-right: the enemy and its HP (set by the passing score) */}
       <div className="game-enemy-tab">
-        <span className="game-enemy-name">{ENEMY.name}</span>
+        <span className="game-enemy-name">{enemy.name}</span>
         <div className="game-bar is-enemy" role="progressbar" aria-label="Enemy HP" aria-valuenow={Math.round(enemyPercent)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{ width: `${enemyPercent}%` }} />
         </div>

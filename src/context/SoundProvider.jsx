@@ -190,6 +190,22 @@ export default function SoundProvider({ children }) {
     [playVoice]
   );
 
+<<<<<<< HEAD
+  // Plays one file on top of whatever is playing (it does not cut the hero's
+  // voice). `group` picks the volume slider: "sfx" or "character". A list picks
+  // one file at random.
+  const playClip = useCallback((source, group = "sfx") => {
+    const src = Array.isArray(source) ? pickRandom(source) : source;
+    if (!src) return;
+
+    const v = volumesRef.current;
+    const audio = new Audio(src);
+    audio.volume = (v.master / 100) * ((v[group] ?? 100) / 100);
+    audio.play().catch(() => {});
+  }, []);
+
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   // Interface sounds overlap freely (they do not cut a voice line).
   const playSfx = useCallback((name) => {
     const src = SFX[name];
@@ -215,8 +231,13 @@ export default function SoundProvider({ children }) {
   }, [playSfx]);
 
   const value = useMemo(
+<<<<<<< HEAD
+    () => ({ playVoice, playHero, playSfx, playClip, stopVoice, volumes, setVolume }),
+    [playVoice, playHero, playSfx, playClip, stopVoice, volumes, setVolume]
+=======
     () => ({ playVoice, playHero, playSfx, stopVoice, volumes, setVolume }),
     [playVoice, playHero, playSfx, stopVoice, volumes, setVolume]
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   );
 
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;

@@ -38,7 +38,8 @@ function App() {
 
   return (
     <>
-      <RotateNotice />
+      {/* Study is the one screen that also works in portrait */}
+      {!location.pathname.startsWith("/study") && <RotateNotice />}
       {backgroundProps && <AnimatedBackground {...backgroundProps} />}
       {dotGrid && <DotGrid />}
 

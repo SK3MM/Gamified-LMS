@@ -66,7 +66,9 @@
   background: var(--green);
 }
 
-/* ---------- Chapter page: a full white panel the AI writes on ---------- */
+/* ---------- Chapter page: a full panel the AI writes on ----------
+   Built for reading, in portrait and landscape alike: it does not depend on
+   the 445 x 250 frame, only on the screen width. */
 .chapter-white {
   position: absolute;
   z-index: 3;
@@ -77,36 +79,100 @@
 }
 
 .chapter-sheet {
+  --read: clamp(16px, 1vw + 12px, 18px); /* comfortable body size: 16-18px */
+
   box-sizing: border-box;
-  max-width: calc(var(--u) * 330);
+  max-width: 760px;
   min-height: 100%;
   margin: 0 auto;
-  padding: calc(var(--u) * 24) calc(var(--u) * 12) calc(var(--u) * 14);
+  padding: 72px clamp(20px, 6vw, 56px) 64px;
 }
 
 .chapter-count {
   margin: 0;
-  font-size: max(9px, calc(var(--u) * 3));
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--ink-faint);
 }
 
+/* large editorial heading */
 .chapter-title {
-  margin: calc(var(--u) * 1.5) 0 calc(var(--u) * 5);
+  margin: 8px 0 10px;
   font-family: Impact, sans-serif;
-  font-size: max(16px, calc(var(--u) * 8));
+  font-size: clamp(32px, 7.5vw, 56px);
   font-weight: 400;
+<<<<<<< HEAD
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.chapter-lesson {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+=======
   letter-spacing: 0.04em;
   color: var(--accent);
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 }
 
 .chapter-text {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 4);
 }
 
+<<<<<<< HEAD
+/* "01 — INTRODUCTION" */
+.study-section {
+  margin-top: 40px;
+  animation: study-in 0.45s ease both;
+}
+
+.study-heading {
+  margin: 0 0 14px;
+  font-size: clamp(18px, 4.4vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.study-subheading {
+  margin: 26px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.study-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.study-p,
+.study-goals li,
+.chapter-points li,
+.study-terms dd,
+.study-terms dt {
+  font-size: var(--read);
+  line-height: 1.65;
+  color: var(--ink-paper);
+  overflow-wrap: anywhere;
+}
+
+.study-p {
+  margin: 0;
+  white-space: pre-wrap;
+=======
 .chapter-text p,
 .chapter-points li {
   margin: 0;
@@ -124,18 +190,46 @@
   font-weight: 400;
   letter-spacing: 0.06em;
   color: var(--ink-panel);
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 }
 
+.study-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.study-goals,
 .chapter-points {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 2.5);
+  gap: 10px;
   margin: 0;
-  padding-left: calc(var(--u) * 6);
+  padding-left: 22px;
 }
 
+.study-goals li::marker,
 .chapter-points li::marker {
   color: var(--accent);
+<<<<<<< HEAD
+}
+
+.study-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.study-terms dt {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.study-terms dd {
+  margin: 0;
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 }
 
 /* the pen: a blinking bar at the end of what is being written */
@@ -153,17 +247,424 @@
   50% { opacity: 0; }
 }
 
+<<<<<<< HEAD
+@keyframes study-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- supporting blocks (only when a chapter has them) ---------- */
+.study-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* key definition: a soft card with the accent on its edge */
+.study-definition {
+  padding: 16px 18px;
+  border-left: 5px solid var(--accent);
+  border-radius: 14px;
+  background: rgba(var(--accent-rgb), 0.14);
+  animation: study-in 0.4s ease both;
+}
+
+.study-definition h4 {
+  margin: 4px 0 6px;
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.study-definition p {
+  margin: 0;
+  font-size: var(--read);
+  line-height: 1.6;
+  color: var(--ink-paper);
+}
+
+/* expandable example */
+.study-example {
+  border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 14px;
+  overflow: hidden;
+  animation: study-in 0.4s ease both;
+}
+
+.study-example-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.study-example-toggle .study-kicker {
+  flex: none;
+  color: var(--accent);
+}
+
+.study-example-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--read);
+  font-weight: 700;
+  color: var(--ink-paper);
+}
+
+.study-example-sign {
+  flex: none;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.study-example-toggle:hover .study-example-sign {
+  color: var(--accent-strong);
+}
+
+.study-example-text {
+  margin: 0;
+  padding: 0 16px 16px;
+  font-size: var(--read);
+  line-height: 1.65;
+  color: var(--ink-paper);
+  white-space: pre-wrap;
+  animation: study-in 0.3s ease both;
+}
+
+/* diagrams: timeline, steps, comparison, concept map — drawn from data,
+   on a panel in the accent colour */
+.study-visual {
+  margin: 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #fff;
+  animation: study-in 0.45s ease both;
+}
+
+.study-visual figcaption {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.study-visual ol,
+.study-visual ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-visual li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: start;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.study-visual-label {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* timeline: a line runs down the labels */
+.is-timeline ol {
+  position: relative;
+}
+
+.is-timeline ol::before {
+  content: "";
+  position: absolute;
+  left: 37px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.is-timeline .study-visual-label {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  color: var(--accent);
+}
+
+/* steps: numbered circles */
+.is-steps li {
+  grid-template-columns: 34px 1fr;
+}
+
+.is-steps .study-visual-label {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  font-size: 15px;
+}
+
+/* comparison table */
+.study-table-scroll {
+  overflow-x: auto;
+}
+
+.is-compare table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.is-compare th,
+.is-compare td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  text-align: left;
+  vertical-align: top;
+}
+
+.is-compare thead th {
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.is-compare tbody th {
+  font-weight: 800;
+}
+
+/* concept map: the main idea and its parts */
+.study-map-center {
+  margin: 0 auto 16px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.is-map ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.is-map li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+}
+
+.is-map li b {
+  font-size: 15px;
+}
+
+/* ---------- knowledge check ---------- */
+.study-check {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.study-question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.study-question legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: var(--read);
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--ink-paper);
+}
+
+.study-question legend span {
+  color: var(--accent);
+}
+
+.study-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.study-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1.5px solid rgba(var(--accent-rgb), 0.5);
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-paper);
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.study-option b {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.study-option:not(:disabled):hover,
+.study-option:not(:disabled):active {
+  border-color: var(--accent-strong);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.study-option:disabled {
+  cursor: default;
+}
+
+.study-option.is-right {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.study-option.is-right b {
+  background: #fff;
+  color: var(--accent-strong);
+}
+
+.study-option.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.study-option.is-wrong b {
+  background: #fff;
+  color: var(--danger);
+}
+
+.study-option.is-dim {
+  opacity: 0.45;
+}
+
+.study-feedback {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-paper);
+}
+
+.study-feedback strong {
+  color: var(--accent);
+}
+
+.study-check-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.14);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.study-check-score button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.study-check-score button:hover,
+.study-check-score button:active {
+  background: var(--accent-strong);
+}
+
+/* ---------- waiting / locked chapter, hint, problem ---------- */
+.chapter-wait {
+  margin: 0 0 24px;
+  font-size: var(--read);
+  line-height: 1.6;
+=======
 .chapter-wait {
   margin: 0 0 calc(var(--u) * 5);
   font-size: max(13px, calc(var(--u) * 4.4));
   line-height: 1.55;
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   color: var(--ink-paper);
   overflow-wrap: anywhere;
 }
 
 .chapter-skip {
-  margin: calc(var(--u) * 6) 0 0;
-  font-size: max(9px, calc(var(--u) * 3));
+  margin: 32px 0 0;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
@@ -176,32 +677,40 @@
   left: 50%;
   bottom: calc(var(--u) * 4);
   transform: translateX(-50%);
+  max-width: calc(100% - 32px);
   margin: 0;
   padding: calc(var(--u) * 2) calc(var(--u) * 5);
   border-radius: calc(var(--u) * 2);
   background: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  font-size: max(10px, calc(var(--u) * 3.4));
+  font-size: max(11px, calc(var(--u) * 3.4));
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--danger);
 }
 
-/* FINISHED, at the bottom of the chapter */
+/* NEXT CHAPTER > / FINISHED, on the right at the bottom of the chapter */
 .chapter-next {
   display: block;
+<<<<<<< HEAD
+  min-width: min(100%, 200px);
+  min-height: 48px;
+  margin: 44px 0 0 auto;
+  padding: 12px 28px;
+=======
   width: min(100%, calc(var(--u) * 80));
   min-height: 44px;
   margin: calc(var(--u) * 8) 0 0 auto; /* the right side */
   padding: calc(var(--u) * 3.5) calc(var(--u) * 6);
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
   border: none;
-  border-radius: calc(var(--u) * 2);
+  border-radius: 10px;
   background: var(--violet);
   cursor: pointer;
 
   font-family: Impact, sans-serif;
-  font-size: max(14px, calc(var(--u) * 6));
+  font-size: 18px;
   letter-spacing: 0.08em;
   color: #fff;
 
@@ -228,15 +737,215 @@
 
 .chapter-finished-text {
   margin: 0 0 calc(var(--u) * 6);
-  font-size: max(11px, calc(var(--u) * 3.8));
+  font-size: max(12px, calc(var(--u) * 3.8));
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
+<<<<<<< HEAD
+/* ---------- dark look: same layout, the dark theme's colours ---------- */
+[data-theme="dark"] .chapter-points li {
+  color: #d4ad68; /* key takeaways: bold gold */
+  font-weight: 800;
+}
+
+[data-theme="dark"] .study-visual,
+[data-theme="dark"] .study-definition,
+[data-theme="dark"] .study-example,
+[data-theme="dark"] .study-check-score {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .study-example {
+  border-color: #d4ad68;
+}
+
+[data-theme="dark"] .study-visual figcaption,
+[data-theme="dark"] .study-visual-label,
+[data-theme="dark"] .study-map-center {
+  color: #d4ad68;
+}
+
+[data-theme="dark"] .study-visual-label {
+  background: rgba(212, 173, 104, 0.16);
+}
+
+[data-theme="dark"] .is-timeline .study-visual-label,
+[data-theme="dark"] .is-steps .study-visual-label,
+[data-theme="dark"] .study-map-center {
+  background: #d4ad68;
+  color: #1e1e1e;
+}
+
+[data-theme="dark"] .is-timeline ol::before {
+  background: rgba(212, 173, 104, 0.45);
+}
+
+[data-theme="dark"] .is-compare th,
+[data-theme="dark"] .is-compare td {
+  border-bottom-color: rgba(212, 173, 104, 0.35);
+}
+
+[data-theme="dark"] .is-map li {
+  background: #303030;
+}
+
+[data-theme="dark"] .study-check-score button {
+  color: #1e1e1e;
+}
+
+/* ---------- Study in portrait (the only screen that has it) ---------- */
+.study-landscape {
+  display: contents;
+}
+
+.study-portrait {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  /* a bigger design unit for the narrow screen, so the shared pieces
+     (return link, notices) keep a readable size */
+  .sub-page.study {
+    --u: calc(100vw / 250);
+  }
+
+  /* the sideways card carousel gives way to a plain list */
+  .study-landscape {
+    display: none;
+  }
+
+  .study-portrait {
+    position: absolute;
+    z-index: 3;
+    inset: 64px 0 0;
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    padding: 8px clamp(20px, 6vw, 56px) 48px;
+  }
+
+  .study-portrait > * {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .study-portrait-kicker {
+    margin-top: 0;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+
+  .study-portrait-title {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-family: Impact, sans-serif;
+    font-size: clamp(30px, 9vw, 48px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+
+  .study-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    list-style: none;
+  }
+
+  .study-note {
+    position: static;
+    transform: none;
+    width: auto;
+    margin: 20px auto 0;
+  }
+}
+
+.study-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 18px;
+  box-sizing: border-box;
+
+  border: none;
+  border-radius: 16px;
+  background: var(--accent);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: #fff;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.study-row b {
+  font-family: Impact, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.study-row-title {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.study-row-state {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.study-row:not(:disabled):hover,
+.study-row:not(:disabled):active {
+  background: var(--green);
+}
+
+.study-row:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.study-row:disabled {
+  background: var(--accent-soft);
+  opacity: 0.55;
+  cursor: default;
+}
+
+[data-theme="dark"] .study-row:not(:hover):not(:active):not(:disabled) {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .study-row:not(:hover):not(:active) b,
+[data-theme="dark"] .study-row:not(:hover):not(:active) .study-row-state {
+  color: #d4ad68;
+}
+
+[data-theme="dark"] .study-row:disabled {
+  background: #1e1e1e;
+}
+=======
 /* ---------- dark look: key points are bold gold ---------- */
 [data-theme="dark"] .chapter-points li {
   color: #d4ad68;
   font-weight: 800;
 }
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc

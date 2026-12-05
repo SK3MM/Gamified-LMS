@@ -58,22 +58,66 @@ function parseJson(text) {
   }
 }
 
+// The models the lessons and quizzes can be written with, best first. When one
+// is busy or refuses, the next one answers. Override the whole list in
+// server/.env with  GEMINI_MODELS=a,b,c  (a GEMINI_MODEL set there still goes
+// first, GEMINI_FALLBACK_MODEL second).
+export const DEFAULT_MODELS = [
+  "gemini-3.5-flash", // Gemini 3.5 Flash
+  "gemini-3.5-flash-lite", // Gemini 3.5 Flash-Lite
+  "gemini-3.1-flash-lite", // Gemini 3.1 Flash-Lite
+  "gemma-4-31b-it", // Gemma 4 series
+  "gemma-4-26b-a4b-it",
+];
+
+export function modelChain(env = process.env) {
+  const listed = String(env.GEMINI_MODELS || "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+  return [
+    ...new Set([
+      env.GEMINI_MODEL,
+      env.GEMINI_FALLBACK_MODEL,
+      ...(listed.length ? listed : DEFAULT_MODELS),
+    ].filter(Boolean)),
+  ];
+}
+
+const isGemma = (model) => /^gemma/i.test(model);
+
 // Sends a prompt (plus an optional PDF) and returns the parsed JSON answer.
-// Retries once when the AI is busy or answers badly.
+// Walks the model list above: the first model gets two tries, the rest one each.
 async function askJson(prompt, { inline = null, timeoutMs = 90_000, temperature = 0.6 } = {}) {
   const key = process.env.GEMINI_API_KEY;
+<<<<<<< HEAD
+  const chain = modelChain();
+=======
   const primary = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const fallback = process.env.GEMINI_FALLBACK_MODEL || "";
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   const parts = [];
   if (inline) parts.push({ inlineData: inline });
   parts.push({ text: prompt });
 
   let lastError = new AiError("The AI request failed.", "FAILED");
 
+<<<<<<< HEAD
+  // tries: the first model twice, then every other model once
+  const tries = [chain[0], ...chain];
+  for (let attempt = 0; attempt < tries.length; attempt += 1) {
+    const model = tries[attempt];
+
+    // Gemma reads pictures but not a PDF: for an uploaded file use the Gemini models only
+    if (inline && isGemma(model)) continue;
+
+=======
   // 4 tries: the main model twice, then the fallback model twice (when one is set)
   const MAX_TRIES = 4;
   for (let attempt = 0; attempt < MAX_TRIES; attempt += 1) {
     const model = attempt >= 2 && fallback ? fallback : primary;
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -85,7 +129,10 @@ async function askJson(prompt, { inline = null, timeoutMs = 90_000, temperature 
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({
             contents: [{ role: "user", parts }],
-            generationConfig: { responseMimeType: "application/json", temperature },
+            // JSON mode is a Gemini feature; Gemma is asked for JSON in the prompt and parsed below
+            generationConfig: isGemma(model)
+              ? { temperature }
+              : { responseMimeType: "application/json", temperature },
           }),
           signal: controller.signal,
         }
@@ -95,14 +142,21 @@ async function askJson(prompt, { inline = null, timeoutMs = 90_000, temperature 
         const detail = await response.text().catch(() => "");
         console.error(`Gemini API error (${response.status}) on ${model}:`, detail.slice(0, 300));
         lastError = new AiError(`The AI is busy (${response.status}).`, "BUSY");
+<<<<<<< HEAD
+        // the next model is a different quota: only wait when the same one is tried again
+        if (attempt < tries.length - 1) await sleep(tries[attempt + 1] === model ? 2000 + Math.random() * 500 : 300);
+=======
         if (attempt < MAX_TRIES - 1) await sleep(2000 * 2 ** Math.min(attempt, 2) + Math.random() * 500);
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
         continue;
       }
 
       if (!response.ok) {
+        // this model refused (unknown name, no access ...): try the next one
         const detail = await response.text().catch(() => "");
-        console.error(`AI request rejected (${response.status}):`, detail.slice(0, 300));
-        throw new AiError(`The AI rejected the request (${response.status}).`, "FAILED");
+        console.error(`AI request rejected (${response.status}) on ${model}:`, detail.slice(0, 300));
+        lastError = new AiError(`The AI rejected the request (${response.status}).`, "FAILED");
+        continue;
       }
 
       const data = await response.json();
@@ -114,7 +168,10 @@ async function askJson(prompt, { inline = null, timeoutMs = 90_000, temperature 
 
       return parseJson(text);
     } catch (error) {
+<<<<<<< HEAD
+=======
       if (error instanceof AiError && error.code === "FAILED") throw error; // a retry will not help
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
       console.error(`AI call failed on ${model}:`, error?.name === "AbortError" ? "timed out" : error?.message);
       lastError =
         error instanceof AiError
@@ -284,6 +341,143 @@ WRITING RULES:
 - Easy to understand at the student's level. The explanation MUST be at least ${cfg.chapterMinChars} characters long (aim for ${cfg.chapterMinChars + 150}-${cfg.chapterMinChars + 500}), written as 2 to 4 paragraphs.
 - Short paragraphs separated by a blank line. No headings, no markdown, no bullet list inside the explanation.
 - Teach every point above, in that order, and nothing the source does not support.
+<<<<<<< HEAD
+
+THE CHAPTER IS BUILT FROM THESE PARTS (the same order every time, the content of each part is specific to THIS chapter):
+- "intro" (required): 1 or 2 sentences saying what this chapter covers and why it matters. Specific, never generic filler.
+- "objectives" (required): 2 to 4 short goals that start with a verb, e.g. "Explain how ...", "Name the ...". What the learner should understand after this chapter.
+- "explanation" (required): the main content described above.
+- "extras" (optional, AI-selected): 0 to 3 supporting blocks, ONLY when a block truly helps teach this chapter. An empty list [] is normal and often right. Never add a block as decoration, never invent facts to fill one. Types:
+    {"type":"definition","term":"...","text":"..."}   a key term and its meaning
+    {"type":"example","title":"...","text":"..."}      a worked example (the student opens it)
+    {"type":"timeline","title":"...","items":[{"label":"1943","text":"..."}]}   only when the source has dates or a sequence over time (2 to 8 items)
+    {"type":"steps","title":"...","items":[{"label":"1","text":"..."}]}          only for a real process with ordered steps (2 to 8)
+    {"type":"compare","title":"...","columns":["A","B"],"rows":[{"label":"...","values":["...","..."]}]}   only when the source compares things (2 or 3 columns, 2 to 6 rows)
+    {"type":"map","title":"...","center":"the main idea","nodes":[{"label":"...","text":"..."}]}   a concept and its 3 to 6 parts
+  Every block may carry "after": the number of the explanation paragraph it belongs after (1 = after the first paragraph). Leave it out to put it at the end.
+- "check" (recommended): 2 or 3 multiple-choice questions that test this chapter's concepts, answerable from the chapter alone. Each: {"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"one sentence why"}. Exactly 4 options, exactly 1 correct, answerIndex is 0 to 3, the correct answer is not always the same position.
+- "summary" (required): 2 or 3 sentences recapping the chapter.
+- "keyPoints" (required): ${cfg.chapterMinPoints} to 5 one-sentence facts the student must remember (the takeaways). Each one must be true to the source.
+- "terms" (optional): 0 to 5 important words from the chapter, each {"term":"...","meaning":"short meaning"}.
+${feedback ? `\nYOUR PREVIOUS ATTEMPT WAS REJECTED. Write the chapter again and fix exactly this:\n${feedback}\n` : ""}
+Reply with ONLY this JSON, no other text:
+{"title": "short chapter title (max 40 characters)", "intro": "...", "objectives": ["..."], "explanation": "the chapter text", "extras": [], "check": [{"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"..."}], "summary": "...", "keyPoints": ["...", "..."], "terms": []}`;
+}
+
+const text = (value, max) => clip(value, max);
+const list = (value) => (Array.isArray(value) ? value : []);
+
+// Supporting blocks: only well-formed ones survive, so the screen can draw them
+// without checking anything.
+function cleanExtras(value, paragraphCount) {
+  const out = [];
+
+  for (const raw of list(value)) {
+    if (!raw || typeof raw !== "object") continue;
+    const type = String(raw.type ?? "").toLowerCase();
+    const after = Number.isInteger(raw.after) ? Math.min(Math.max(raw.after, 0), paragraphCount) : paragraphCount;
+    const title = text(raw.title, 60);
+    let block = null;
+
+    if (type === "definition") {
+      const term = text(raw.term, 60);
+      const body = text(raw.text, 320);
+      if (term && body) block = { type, term, text: body };
+    } else if (type === "example") {
+      const body = text(raw.text, 600);
+      if (body) block = { type, title: title || "EXAMPLE", text: body };
+    } else if (type === "timeline" || type === "steps") {
+      const items = list(raw.items)
+        .map((item) => ({ label: text(item?.label, 24), text: text(item?.text, 180) }))
+        .filter((item) => item.label && item.text)
+        .slice(0, 8);
+      if (items.length >= 2) block = { type, title, items };
+    } else if (type === "compare") {
+      const columns = list(raw.columns).map((c) => text(c, 30)).filter(Boolean).slice(0, 3);
+      const rows = list(raw.rows)
+        .map((row) => ({
+          label: text(row?.label, 40),
+          values: list(row?.values).map((v) => text(v, 100)).slice(0, columns.length),
+        }))
+        .filter((row) => row.label && row.values.length === columns.length && row.values.every(Boolean))
+        .slice(0, 6);
+      if (columns.length >= 2 && rows.length >= 2) block = { type, title, columns, rows };
+    } else if (type === "map") {
+      const center = text(raw.center, 50);
+      const nodes = list(raw.nodes)
+        .map((node) => ({ label: text(node?.label, 32), text: text(node?.text, 130) }))
+        .filter((node) => node.label)
+        .slice(0, 6);
+      if (center && nodes.length >= 3) block = { type, title, center, nodes };
+    }
+
+    if (block) out.push({ ...block, after });
+    if (out.length === 3) break;
+  }
+
+  return out;
+}
+
+// Knowledge check: exactly 4 different options and a valid right answer, or the
+// question is dropped.
+function cleanCheck(value) {
+  return list(value)
+    .map((raw) => ({
+      question: text(raw?.question, 240),
+      options: list(raw?.options).map((option) => text(option, 140)),
+      answerIndex: Number.isInteger(raw?.answerIndex) ? raw.answerIndex : -1,
+      explanation: text(raw?.explanation, 260),
+    }))
+    .filter(
+      (item) =>
+        item.question &&
+        item.options.length === 4 &&
+        item.options.every(Boolean) &&
+        new Set(item.options.map((option) => option.toLowerCase())).size === 4 &&
+        item.answerIndex >= 0 &&
+        item.answerIndex < 4
+    )
+    .slice(0, 3);
+}
+
+export function cleanChapter(result, fallbackTitle) {
+  const content = clip(result?.explanation ?? result?.content, 5000);
+  const paragraphCount = content.split(/\n\s*\n/).filter((part) => part.trim()).length;
+
+  return {
+    title: clip(result?.title, 48) || fallbackTitle,
+    intro: text(result?.intro, 420),
+    objectives: list(result?.objectives).map((goal) => text(goal, 170)).filter(Boolean).slice(0, 4),
+    content,
+    extras: cleanExtras(result?.extras, paragraphCount),
+    check: cleanCheck(result?.check),
+    summary: text(result?.summary, 520),
+    keyPoints: list(result?.keyPoints)
+      .map((point) => clip(point, 220))
+      .filter(Boolean)
+      .slice(0, 6),
+    terms: list(result?.terms)
+      .map((item) => ({ term: text(item?.term, 40), meaning: text(item?.meaning, 170) }))
+      .filter((item) => item.term && item.meaning)
+      .slice(0, 5),
+  };
+}
+
+// Last resort, when the AI keeps leaving out a required part: build it from
+// what the chapter does contain, so a good chapter is not thrown away.
+function fillRequiredParts(chapter) {
+  const firstParagraph = chapter.content.split(/\n\s*\n/)[0] ?? "";
+  const firstSentence = (firstParagraph.match(/^.*?[.!?](\s|$)/)?.[0] ?? firstParagraph).trim();
+
+  return {
+    ...chapter,
+    intro: chapter.intro.length >= 20 ? chapter.intro : clip(firstSentence, 420),
+    objectives:
+      chapter.objectives.length >= 2
+        ? chapter.objectives
+        : chapter.keyPoints.slice(0, 3).map((point) => clip(`Understand: ${point}`, 170)),
+    summary: chapter.summary.length >= 20 ? chapter.summary : clip(chapter.keyPoints.slice(0, 3).join(" "), 520),
+=======
 - "keyPoints": ${cfg.chapterMinPoints} to 5 one-sentence facts the student must remember. Each one must be true to the source.
 ${feedback ? `\nYOUR PREVIOUS ATTEMPT WAS REJECTED. Write the chapter again and fix exactly this:\n${feedback}\n` : ""}
 Reply with ONLY this JSON, no other text:
@@ -298,6 +492,7 @@ function cleanChapter(result, fallbackTitle) {
       .map((point) => clip(point, 220))
       .filter(Boolean)
       .slice(0, 6),
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   };
 }
 
@@ -322,6 +517,15 @@ export function chapterProblems(chapter, { points = [], level, coverage = true }
     problems.push("The explanation needs at least 2 separate paragraphs of real explanation (40+ characters each).");
   }
 
+<<<<<<< HEAD
+  // the required parts of every chapter (the optional blocks and the knowledge
+  // check are never a reason to reject a chapter)
+  if (chapter.intro.length < 20) problems.push('The "intro" is missing: 1 or 2 sentences saying what this chapter covers.');
+  if (chapter.objectives.length < 2) problems.push('The "objectives" are missing: 2 to 4 learning goals that start with a verb.');
+  if (chapter.summary.length < 20) problems.push('The "summary" is missing: 2 or 3 sentences recapping the chapter.');
+
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   if (chapter.keyPoints.length < cfg.chapterMinPoints) {
     problems.push(`There are only ${chapter.keyPoints.length} key points; at least ${cfg.chapterMinPoints} are required.`);
   }
@@ -405,10 +609,21 @@ export async function generateChapter({
       { inline, timeoutMs: 120_000, temperature: 0.35 }
     );
 
+<<<<<<< HEAD
+    const last = attempt === 2;
+    // on the last attempt a missing intro / objectives / summary is built from the
+    // chapter itself instead of throwing a good chapter away
+    const cleaned = cleanChapter(result, chapterTitle);
+    const chapter = last ? fillRequiredParts(cleaned) : cleaned;
+    // the last attempt is judged on structure only (length, paragraphs, key points);
+    // wording coverage is a hint for the first tries, never a reason to throw the chapter away
+    const problems = chapterProblems(chapter, { points, level, coverage: !last });
+=======
     const chapter = cleanChapter(result, chapterTitle);
     // the last attempt is judged on structure only (length, paragraphs, key points);
     // wording coverage is a hint for the first tries, never a reason to throw the chapter away
     const problems = chapterProblems(chapter, { points, level, coverage: attempt < 2 });
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
     if (problems.length === 0) return chapter;
 
     lastProblems = problems;

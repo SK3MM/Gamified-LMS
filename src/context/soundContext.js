@@ -20,6 +20,10 @@ export const SoundContext = createContext({
   playVoice: () => {},
   playHero: () => {},
   playSfx: () => {},
+<<<<<<< HEAD
+  playClip: () => {},
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   stopVoice: () => {},
   volumes: DEFAULT_VOLUMES,
   setVolume: () => {},

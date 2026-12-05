@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+import { randomEnemy } from "./assets";
+=======
 import { enemyArt } from "./assets";
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 import { GAME_MODES } from "../../shared/gameRules.js";
 
 // ---------------------------------------------------------------------------
@@ -20,7 +24,13 @@ export {
 // Leaving a match through QUIT counts as a defeat (no reward).
 export const QUIT_COUNTS_AS_LOSS = true;
 
+<<<<<<< HEAD
+// A random enemy picture (and voice lines) from the Enemy folder for each battle.
+export const ENEMY_NAME = "WRAITH";
+export const pickEnemy = () => ({ name: ENEMY_NAME, ...randomEnemy() });
+=======
 export const ENEMY = { name: "WRAITH", image: enemyArt() };
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
 // /play/<section>/start  (+ ?mode=critical|nightmare for the Emperor)
 export function resolveMode(sectionId, modeParam) {

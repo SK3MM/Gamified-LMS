@@ -4,6 +4,7 @@ import { useLesson, useTopics } from "../lib/topics";
 import { usePageTransition } from "../context/transitionContext";
 import { getEducationLevel } from "../../shared/gameRules.js";
 import ReturnLink from "../components/ReturnLink";
+import { KnowledgeCheck, VisualBlock } from "../components/ChapterBlocks";
 import "../styles/SubPage.css";
 import "../styles/Library.css";
 import "../styles/Study.css";
@@ -46,68 +47,233 @@ function useWriter(total, animate) {
   };
 }
 
-// Everything that is written on the panel, in order.
-function buildBlocks(chapter) {
-  const blocks = chapter.content
+const pad = (number) => String(number).padStart(2, "0");
+
+// The text of a chapter in the order it is written and read. Older chapters
+// (made before the lesson flow) only have `content` and `keyPoints`: they get
+// the sections they do have.
+function splitChapter(chapter) {
+  const paragraphs = (chapter.content ?? "")
     .split(/\n\s*\n/)
     .map((part) => part.trim())
-    .filter(Boolean)
-    .map((text) => ({ kind: "p", text }));
+    .filter(Boolean);
 
-  const points = chapter.keyPoints ?? [];
-  if (points.length > 0) {
-    blocks.push({ kind: "h", text: "KEY POINTS" });
-    points.forEach((text) => blocks.push({ kind: "li", text }));
-  }
-  return blocks;
+  const intro = chapter.intro ?? "";
+  const objectives = chapter.objectives ?? [];
+  const extras = chapter.extras ?? [];
+  const check = chapter.check ?? [];
+  const summary = chapter.summary ?? "";
+  const keyPoints = chapter.keyPoints ?? [];
+  const terms = chapter.terms ?? [];
+
+  const termLines = terms.map((item) => `${item.term} — ${item.meaning}`);
+
+  // every character that is "written" by the pen, in reading order
+  const total = [intro, ...objectives, ...paragraphs, summary, ...keyPoints, ...termLines].reduce(
+    (sum, part) => sum + part.length,
+    0
+  );
+
+  // sections that exist for this chapter, numbered 01, 02 ...
+  const names = [
+    intro && "INTRODUCTION",
+    objectives.length > 0 && "LEARNING OBJECTIVES",
+    "MAIN CONTENT",
+    check.length > 0 && "KNOWLEDGE CHECK",
+    (summary || keyPoints.length > 0) && (summary ? "CHAPTER SUMMARY" : "KEY POINTS"),
+  ].filter(Boolean);
+  const numberOf = (name) => pad(names.indexOf(name) + 1);
+
+  const words = [intro, ...objectives, ...paragraphs, summary].join(" ").split(/\s+/).filter(Boolean).length;
+
+  return {
+    intro, objectives, paragraphs, extras, check, summary, keyPoints, terms, termLines,
+    total, numberOf, minutes: Math.max(1, Math.ceil(words / 200)),
+  };
+}
+
+// Hands out the written part of each text: the pen has "written" `shown`
+// characters so far, in reading order.
+function makeWriter(shown, done) {
+  let budget = shown;
+  return {
+    write(text) {
+      const count = Math.max(0, Math.min(text.length, budget));
+      budget -= count;
+      return { text: text.slice(0, count), writing: count > 0 && count < text.length };
+    },
+    // true once the pen has finished everything before this point
+    reached: () => done || budget > 0,
+  };
+}
+
+function Caret({ on }) {
+  return on ? <i className="chapter-caret" /> : null;
+}
+
+function Section({ number, title, show, children }) {
+  if (!show) return null;
+  return (
+    <section className="study-section">
+      <h3 className="study-heading">
+        <span>{number}</span> — {title}
+      </h3>
+      {children}
+    </section>
+  );
 }
 
 function ChapterSheet({ topic, chapter, index, count, animate, onFinished, busy }) {
-  const blocks = useMemo(() => buildBlocks(chapter), [chapter]);
-  const total = useMemo(() => blocks.reduce((sum, block) => sum + block.text.length, 0), [blocks]);
-  const { shown, done, skip } = useWriter(total, animate);
-
-  // which part of each block is written so far
-  const starts = blocks.map((_, i) => blocks.slice(0, i).reduce((sum, block) => sum + block.text.length, 0));
-  const visible = blocks.map((block, i) => {
-    const chars = Math.max(0, Math.min(block.text.length, shown - starts[i]));
-    return { ...block, text: block.text.slice(0, chars), writing: chars > 0 && chars < block.text.length };
-  });
+  const doc = useMemo(() => splitChapter(chapter), [chapter]);
+  const { shown, done, skip } = useWriter(doc.total, animate);
+  const writer = makeWriter(shown, done);
 
   const level = getEducationLevel(topic.level).label;
+<<<<<<< HEAD
+
+  // pieces, in the order they are written
+  const intro = writer.write(doc.intro);
+  const goals = doc.objectives.map((goal) => ({ goal, ...writer.write(goal) }));
+  const mainStarted = writer.reached();
+
+  const body = [];
+  const extrasAt = (after) => doc.extras.filter((block) => block.after === after);
+  const placeExtras = (after) =>
+    extrasAt(after).forEach((block, i) => {
+      if (writer.reached()) body.push(<VisualBlock key={`x${after}-${i}`} block={block} />);
+    });
+
+  placeExtras(0);
+  doc.paragraphs.forEach((paragraph, i) => {
+    const part = writer.write(paragraph);
+    if (part.text) {
+      body.push(
+        <p key={`p${i}`} className="study-p">
+          {part.text}
+          <Caret on={part.writing} />
+        </p>
+      );
+    }
+    placeExtras(i + 1);
+  });
+
+  const checkReached = writer.reached();
+  const summary = writer.write(doc.summary);
+  const points = doc.keyPoints.map((point) => ({ point, ...writer.write(point) }));
+  const terms = doc.termLines.map((line, i) => ({ ...doc.terms[i], ...writer.write(line) }));
+=======
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
 
   return (
     <div className="chapter-white" onClick={done ? undefined : skip}>
       <article className="chapter-sheet">
         <p className="chapter-count">
+<<<<<<< HEAD
+          CHAPTER {index + 1} / {count} · {level} · {doc.minutes} MIN READ
+=======
           CHAPTER {index + 1} / {count} · {level}
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
         </p>
         <h2 className="chapter-title">{chapter.title}</h2>
+        <p className="chapter-lesson">{topic.name}</p>
 
         {/* the full text for screen readers; the animated copy is decoration */}
         <div className="sr-only">
-          {chapter.content}
-          {(chapter.keyPoints ?? []).join(" ")}
+          {[chapter.intro, ...(chapter.objectives ?? []), chapter.content, chapter.summary, ...(chapter.keyPoints ?? [])]
+            .filter(Boolean)
+            .join(" ")}
         </div>
 
-        <div className="chapter-text" aria-hidden="true">
-          {visible.map((block, i) => {
-            if (!block.text) return null;
-            const caret = block.writing ? <i className="chapter-caret" /> : null;
-            if (block.kind === "h") return <h3 key={i}>{block.text}{caret}</h3>;
-            if (block.kind === "li") return null; // grouped below
-            return <p key={i}>{block.text}{caret}</p>;
-          })}
+        <div className="chapter-text" aria-hidden={done ? undefined : "true"}>
+          <Section number={doc.numberOf("INTRODUCTION")} title="INTRODUCTION" show={Boolean(doc.intro) && Boolean(intro.text)}>
+            <p className="study-p">
+              {intro.text}
+              <Caret on={intro.writing} />
+            </p>
+          </Section>
 
+<<<<<<< HEAD
+          <Section
+            number={doc.numberOf("LEARNING OBJECTIVES")}
+            title="LEARNING OBJECTIVES"
+            show={doc.objectives.length > 0 && goals.some((item) => item.text)}
+          >
+            <p className="study-lead">What the learner should understand after this chapter.</p>
+            <ul className="study-goals">
+              {goals.map((item, i) =>
+                item.text ? (
+                  <li key={i}>
+                    {item.text}
+                    <Caret on={item.writing} />
+                  </li>
+=======
           {(chapter.keyPoints ?? []).length > 0 && (
             <ul className="chapter-points">
               {visible.map((block, i) =>
                 block.kind === "li" && block.text ? (
                   <li key={i}>{block.text}{block.writing ? <i className="chapter-caret" /> : null}</li>
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
                 ) : null
               )}
             </ul>
-          )}
+          </Section>
+
+          <Section number={doc.numberOf("MAIN CONTENT")} title="MAIN CONTENT" show={mainStarted && body.length > 0}>
+            <div className="study-body">{body}</div>
+          </Section>
+
+          <Section number={doc.numberOf("KNOWLEDGE CHECK")} title="KNOWLEDGE CHECK" show={doc.check.length > 0 && checkReached}>
+            <p className="study-lead">Test yourself on this chapter's ideas. These questions do not change your progress.</p>
+            <KnowledgeCheck questions={doc.check} />
+          </Section>
+
+          <Section
+            number={doc.numberOf(doc.summary ? "CHAPTER SUMMARY" : "KEY POINTS")}
+            title={doc.summary ? "CHAPTER SUMMARY" : "KEY POINTS"}
+            show={checkReached && (summary.text || points.some((item) => item.text))}
+          >
+            {doc.summary && (
+              <p className="study-p">
+                {summary.text}
+                <Caret on={summary.writing} />
+              </p>
+            )}
+
+            {points.some((item) => item.text) && (
+              <>
+                {doc.summary && <h4 className="study-subheading">KEY TAKEAWAYS</h4>}
+                <ul className="chapter-points">
+                  {points.map((item, i) =>
+                    item.text ? (
+                      <li key={i}>
+                        {item.text}
+                        <Caret on={item.writing} />
+                      </li>
+                    ) : null
+                  )}
+                </ul>
+              </>
+            )}
+
+            {terms.some((item) => item.text) && (
+              <>
+                <h4 className="study-subheading">TERMINOLOGY</h4>
+                <dl className="study-terms">
+                  {terms.map((item, i) =>
+                    item.text ? (
+                      <div key={i}>
+                        <dt>{item.term}</dt>
+                        <dd>
+                          {item.text.slice(Math.min(item.text.length, item.term.length + 3))}
+                          <Caret on={item.writing} />
+                        </dd>
+                      </div>
+                    ) : null
+                  )}
+                </dl>
+              </>
+            )}
+          </Section>
         </div>
 
         {!done && <p className="chapter-skip">TAP ANYWHERE TO SKIP THE WRITING</p>}

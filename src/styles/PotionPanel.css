@@ -119,6 +119,8 @@
 [data-theme="dark"] .potion-toggle {
   color: #1e1e1e;
 }
+<<<<<<< HEAD
+=======
 
 /* the low, wide version for the mode screens (Play, Emperor) */
 .potion-panel.is-strip {
@@ -142,3 +144,4 @@
   flex-direction: row;
   flex-wrap: wrap;
 }
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc

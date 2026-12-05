@@ -117,8 +117,20 @@ const detail = (lesson) => {
       const chapter = lesson.chapters[index];
       return {
         ...view,
+<<<<<<< HEAD
+        // what a chapter is made of (older chapters only have content + keyPoints)
+        intro: view.unlocked ? (chapter.intro ?? "") : "",
+        objectives: view.unlocked ? (chapter.objectives ?? []) : [],
+        content: view.unlocked ? (chapter.content ?? "") : "",
+        extras: view.unlocked ? (chapter.extras ?? []) : [],
+        check: view.unlocked ? (chapter.check ?? []) : [],
+        summary: view.unlocked ? (chapter.summary ?? "") : "",
+        keyPoints: view.unlocked ? (chapter.keyPoints ?? []) : [],
+        terms: view.unlocked ? (chapter.terms ?? []) : [],
+=======
         content: view.unlocked ? (chapter.content ?? "") : "",
         keyPoints: view.unlocked ? (chapter.keyPoints ?? []) : [],
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
       };
     }),
   };
@@ -332,8 +344,19 @@ async function writeChapter(lessonId, index) {
     // complete + validated -> saved and published straight away
     await setChapter(lessonId, index, {
       title: (built.title || chapter.title).toUpperCase().slice(0, 48),
+<<<<<<< HEAD
+      intro: built.intro,
+      objectives: built.objectives,
+      content: built.content,
+      extras: built.extras,
+      check: built.check,
+      summary: built.summary,
+      keyPoints: built.keyPoints,
+      terms: built.terms,
+=======
       content: built.content,
       keyPoints: built.keyPoints,
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
       status: "ready",
       error: null,
       publishedAt: new Date(),
@@ -617,8 +640,19 @@ export default function lessonRoutes(route) {
         id: randomUUID(),
         title: (chapter.title || `CHAPTER ${index + 1}`).toUpperCase().slice(0, 48),
         points: chapter.points ?? [],
+<<<<<<< HEAD
+        intro: "",
+        objectives: [],
+        content: "",
+        extras: [],
+        check: [],
+        summary: "",
+        keyPoints: [],
+        terms: [],
+=======
         content: "",
         keyPoints: [],
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
         status: "queued",
         error: null,
         attempts: 0,

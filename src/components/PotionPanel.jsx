@@ -6,15 +6,24 @@ import "../styles/PotionPanel.css";
 // Bottom-left panel of the Play screens: the potions the player owns.
 //   SECOND CHANCE / DOUBLE COIN   — switched ON here, before the game starts
 //   FREEZE / WISDOM               — carried into the game (used from the battle)
+<<<<<<< HEAD
+// No potion can be used in NIGHTMARE (`disabled`).
+export default function PotionPanel({ disabled = false }) {
+=======
 // No potion can be used in NIGHTMARE (`disabled`). `strip` is the low, wide
 // version for the mode screens (their cards fill the middle of the screen).
 export default function PotionPanel({ disabled = false, strip = false, note = "" }) {
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
   const { ready, potions, armed, toggleArmed } = usePotions();
   const rows = [...BEFORE_GAME_POTIONS, ...IN_GAME_POTIONS].filter((id) => potions[id] > 0);
 
   return (
     <aside
+<<<<<<< HEAD
+      className={`potion-panel ${disabled ? "is-disabled" : ""}`}
+=======
       className={`potion-panel ${strip ? "is-strip" : ""} ${disabled ? "is-disabled" : ""}`}
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
       aria-label="Potions"
     >
       <h2>POTIONS</h2>
@@ -58,7 +67,10 @@ export default function PotionPanel({ disabled = false, strip = false, note = ""
         </ul>
       )}
 
+<<<<<<< HEAD
+=======
       {!disabled && note && <p className="potion-note">{note}</p>}
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
     </aside>
   );
 }

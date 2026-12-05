@@ -468,6 +468,8 @@
 [data-theme="dark"] .home-theme-track {
   background: rgba(255, 255, 255, 0.22);
 }
+<<<<<<< HEAD
+=======
 
 /* ---------- Phones: the top bar steps aside ---------- */
 /* The avatar, name tag and gold total leave the screen so the display stands
@@ -486,3 +488,4 @@
   }
 }
 
+>>>>>>> 1031d0a1f2a3eab055ebc803a94555e44ceddedc
